@@ -1108,6 +1108,8 @@ function pubCss(){
  const keep=rules=>[...rules].map(r=>{
   if(r.type===4){const inner=keep(r.cssRules);return inner?`@media ${r.media.mediaText}{${inner}}`:''}
   if(r.type===1)return DROPCSS.test(r.selectorText)?'':r.cssText;
+  if(r.type===7)return r.name==='hl'?'':r.cssText;
+  if(r.type===12||r.type===3)return r.cssText;
   return ''}).join('\n');
  return keep(sh.cssRules);
 }
