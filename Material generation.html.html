@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1a14" />
+<title>CREATURE PLANET — Prototype 09</title>
+<style>
+:root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 8px #000}
+.top,.bottom{display:flex;justify-content:space-between;gap:12px}.top{align-items:flex-start}.bottom{align-items:flex-end}
+.brand,.status,.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:12px}
+.brand{padding:10px 14px;font-size:11px;letter-spacing:.12em}.brand strong{display:block;color:var(--cyan);font-size:15px;letter-spacing:.18em}
+.status{padding:10px 14px;min-width:170px;font-size:12px}.bar{height:6px;background:#1d3a33;border-radius:6px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fd6a0,#c3f08a)}
+.panel{padding:10px 13px;font-size:12px;line-height:1.7;max-width:min(430px,60vw)}.panel b{color:var(--gold)}
+.controls{pointer-events:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.row button{min-width:52px;padding:12px 10px}
+button{border:1px solid var(--line);background:rgba(6,22,20,.84);color:#f0fff8;border-radius:12px;padding:12px 14px;font-weight:600;font-size:12px;min-height:46px;min-width:58px;backdrop-filter:blur(10px)}
+button:active{transform:scale(.96);border-color:var(--cyan)}button.act{border-color:rgba(240,200,120,.55);color:var(--gold)}
+.cross{position:fixed;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);pointer-events:none;opacity:.75}.cross:before,.cross:after{content:"";position:absolute;background:#eaffff}.cross:before{left:6px;width:1px;height:14px}.cross:after{top:6px;height:1px;width:14px}
+#toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-8px);opacity:0;transition:.25s;background:rgba(4,18,16,.9);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;pointer-events:none;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
+#touchpad{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:124px;height:124px;border:1px solid rgba(170,240,230,.25);border-radius:50%;background:rgba(8,30,26,.25);display:none;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(127,240,224,.28);border:1px solid rgba(127,240,224,.7)}
+@media(pointer:coarse){#touchpad{display:block}.panel{max-width:34vw;font-size:10px;margin-bottom:150px}}
+#notes{position:fixed;left:max(14px,env(safe-area-inset-left));top:96px;display:flex;flex-direction:column;gap:4px;pointer-events:none}#notes div{background:rgba(4,18,16,.82);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;animation:nf 3.2s forwards}@keyframes nf{0%{opacity:0;transform:translateX(-8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#prompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(240,200,120,.55);color:var(--gold);padding:8px 14px;border-radius:10px;font-size:13px;display:none;pointer-events:none;white-space:nowrap}
+#inv,#dexp,#abp,#crp,#stp,#shp,#bdp{position:fixed;right:14px;top:112px;max-width:min(300px,70vw);max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;line-height:1.7;display:none;pointer-events:auto;touch-action:pan-y;backdrop-filter:blur(10px)}
+#dexp,#bdp{right:auto;left:14px;top:150px}.dmg{position:fixed;pointer-events:none;font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;transform:translate(-50%,-50%);animation:rise 1s forwards}@keyframes rise{to{opacity:0;margin-top:-50px}}
+#abp,#crp,#stp,#shp{right:auto;left:50%;transform:translateX(-50%);top:112px;width:min(390px,92vw);max-height:62vh}#slots{display:flex;gap:8px}
+.xp{width:100%;min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11px}#lvup{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:none;background:rgba(6,20,18,.92);border:1px solid rgba(240,200,120,.7);border-radius:14px;padding:16px 24px;text-align:center;pointer-events:auto;line-height:1.9;font-size:14px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud">
+  <div class="top">
+    <div class="brand"><strong>CREATURE PLANET</strong>Prototype 09 / エデン<br><span id="clock"></span></div>
+    <div class="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div></div>
+  </div>
+  <div class="bottom">
+    <div class="panel"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / Q:スキャン / E:採集 / I:素材 / B:図鑑 / 1-4:能力 / P:能力・進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / パッド対応</span></div>
+    <div class="controls"><div class="row"><button id="abBtn">能力</button><button id="dexBtn">図鑑</button><button id="invBtn">素材</button><button id="crBtn">製作</button><button id="stBtn">ステ</button><button id="bdBtn">建築</button></div><div id="slots"></div><div class="row"><button id="gatherBtn" class="act" style="display:none">採集</button><button id="wpBtn">武器</button><button id="viewBtn">視点</button><button id="scanBtn">スキャン</button><button id="jumpBtn">ジャンプ</button><button class="act" id="atkBtn">攻撃</button></div><div class="xp"><span id="xpText"></span><div class="bar"><i id="xpBar" style="width:0;background:linear-gradient(90deg,#f0c878,#ffe9a0)"></i></div></div></div>
+  </div>
+</div>
+<div id="notes"></div><div id="prompt"></div><div id="inv"></div><div id="dexp"></div><div id="abp"></div><div id="crp"></div><div id="stp"></div><div id="shp"></div><div id="bdp"></div><div id="lvup"></div><div class="cross"></div><div id="toast"></div>
+<div id="touchpad"><div id="stick"></div></div>
+<script type="module">
+import * as THREE from 'three';
+/* ---------- 固定シード(毎回同じ地形) ---------- */
+const SEED=20261205;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=mulberry(SEED);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const $=s=>document.querySelector(s);
+/* 地形の高さ関数(スポーン付近は平ら、外周は山になる) */
+function H(x,z){const r=Math.hypot(x,z);let h=3.2*Math.sin(x*.04+1)*Math.cos(z*.05)+1.5*Math.sin(x*.11+z*.09)+.7*Math.sin(z*.2-x*.13);h*=sm(8,30,r);return h+Math.pow(Math.max(0,r-82),1.4)*.12}
+/* ---------- シーン(霧の森+光) ---------- */
+const MIST=0x9fd3b4;
+const scene=new THREE.Scene();scene.background=new THREE.Color(MIST);scene.fog=new THREE.Fog(MIST,22,120);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,320);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('#game').appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xcff5d8,0x3d5a3a,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffe2a8,2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:140});scene.add(sun,sun.target);
+/* 地形メッシュ(頂点カラーで草地と紫の苔) */
+const tg=new THREE.PlaneGeometry(230,230,110,110);tg.rotateX(-Math.PI/2);
+{const p=tg.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);const n=Math.sin(x*.35)*Math.sin(z*.31)*.5+.5;
+if(Math.sin(x*.07)*Math.sin(z*.06)>.55)c.setHSL(.76,.38,.3+n*.1);else c.setHSL(.25+n*.07,.6,.27+n*.14+clamp(h*.012,0,.1));
+col.set([c.r,c.g,c.b],i*3)}
+tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.computeVertexNormals()}
+const ground=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;scene.add(ground);
+/* ---------- 植物・キノコ・岩(InstancedMeshで軽量化) ---------- */
+const cols=[];const lists={trunk:[],crown:[],stem:[],cap:[],rock:[]};
+const spot=()=>{for(;;){const x=(R()-.5)*190,z=(R()-.5)*190,r=Math.hypot(x,z);if(r>12&&r<90&&Math.hypot(x-5,z+13)>6)return[x,z]}};
+for(let i=0;i<95;i++){const[x,z]=spot(),y=H(x,z),h=4+R()*6,w=.7+R()*.7,pu=R()<.4,k=1.6+R()*1.6;
+lists.trunk.push({x,y,z,sx:w,sy:h,sz:w,c:0x5a4636});
+lists.crown.push({x,y:y+h+.3,z,sx:k*1.5,sy:k,sz:k*1.5,c:(pu?[0xa45fe0,0xc27cf0,0x8a4fd0]:[0x4fa64a,0x6cbf55,0x3f8f5f])[i%3]});cols.push([x,z,.5*w+.2])}
+for(let i=0;i<45;i++){const[x,z]=spot(),y=H(x,z),h=2+R()*4,k=1.2+R()*1.3;
+lists.stem.push({x,y,z,sx:1,sy:h,sz:1,c:0xd9b98a});lists.cap.push({x,y:y+h,z,sx:k,sy:k*.4,sz:k,c:[0xff9a3c,0xf2c14e,0xe8704a][i%3]});cols.push([x,z,.5])}
+for(let i=0;i<80;i++){const[x,z]=spot(),s=.4+R()*1.1;lists.rock.push({x,y:H(x,z)+s*.3,z,sx:s,sy:s*.7,sz:s,ry:R()*6,c:i%5?0x6f7d78:0x3d5a8a});cols.push([x,z,s*.8])}
+function inst(geo,mat,list,shadow){const m=new THREE.InstancedMesh(geo,mat,list.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),C=new THREE.Color();
+list.forEach((o,i)=>{q.setFromEuler(new THREE.Euler(0,o.ry||0,0));m.setMatrixAt(i,M.compose(p.set(o.x,o.y,o.z),q,s.set(o.sx,o.sy,o.sz)));m.setColorAt(i,C.set(o.c))});
+m.castShadow=shadow;m.receiveShadow=true;scene.add(m)}
+const std=o=>new THREE.MeshStandardMaterial({roughness:.9,...o});
+inst(new THREE.CylinderGeometry(.3,.45,1,7).translate(0,.5,0),std({}),lists.trunk,true);
+inst(new THREE.IcosahedronGeometry(1,1),std({}),lists.crown,true);
+inst(new THREE.CylinderGeometry(.18,.28,1,8).translate(0,.5,0),std({}),lists.stem,true);
+const capMat=std({emissive:0x5a2a05,roughness:.6});inst(new THREE.SphereGeometry(1,14,8),capMat,lists.cap,true);
+inst(new THREE.DodecahedronGeometry(1,0),std({}),lists.rock,true);
+/* 漂う光の胞子 */
+const sp=new Float32Array(450*3);for(let i=0;i<450;i++){const x=(R()-.5)*180,z=(R()-.5)*180;sp.set([x,H(x,z)+1+R()*6,z],i*3)}
+const spg=new THREE.BufferGeometry();spg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const spores=new THREE.Points(spg,new THREE.PointsMaterial({color:0xfff0a0,size:.28,transparent:true,opacity:.75,depthWrite:false}));scene.add(spores);
+/* 空のリング惑星(カメラに追従=無限遠) */
+const sky=new THREE.Group();scene.add(sky);
+const pl=new THREE.Mesh(new THREE.SphereGeometry(30,32,20),new THREE.MeshBasicMaterial({color:0xcfe9ff,fog:false}));pl.position.set(-120,80,-200);sky.add(pl);
+const ringM=new THREE.Mesh(new THREE.RingGeometry(40,52,64),new THREE.MeshBasicMaterial({color:0xf5ddb0,side:THREE.DoubleSide,transparent:true,opacity:.6,fog:false}));ringM.position.copy(pl.position);ringM.rotation.set(1.2,0,.35);sky.add(ringM);
+/* ---------- 関節つきモデル(プレイヤー/生物) ---------- */
+const add=(p,g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+const grp=(p,x=0,y=0,z=0)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);return o};
+const lump=(g,a,f)=>{const q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),n=1+a*(Math.sin(x*f)*Math.sin(y*f*1.3)+Math.sin(z*f*1.7+x));q.setXYZ(i,x*n,y*n,z*n)}g.computeVertexNormals();return g};
+const suit=std({color:0xe6e2da,roughness:.5,metalness:.15}),dark=std({color:0x23292d,roughness:.6,metalness:.4}),orange=std({color:0xd9622b,roughness:.55}),glass=std({color:0x0a1418,roughness:.05,metalness:1});
+const player=new THREE.Group();scene.add(player);
+const hips=grp(player,0,.98,0);add(hips,new THREE.BoxGeometry(.46,.22,.3),dark);
+const torso=grp(hips,0,.12,0);
+add(torso,new THREE.CapsuleGeometry(.27,.3,6,12),suit,0,.38,0).scale.set(1.15,1,.78);
+add(torso,new THREE.BoxGeometry(.4,.14,.28),orange,0,.12,.01);
+add(torso,new THREE.BoxGeometry(.44,.62,.22),orange,0,.4,-.27);
+for(const sd of[-1,1]){add(torso,new THREE.CylinderGeometry(.035,.035,.5,8),dark,sd*.16,.34,-.42);add(torso,new THREE.SphereGeometry(.14,12,10),suit,sd*.4,.62,0)}
+const neckG=grp(torso,0,.78,0);add(neckG,new THREE.CylinderGeometry(.09,.11,.1,10),dark);
+const headG=grp(neckG,0,.17,0);add(headG,new THREE.SphereGeometry(.22,20,16),suit);
+add(headG,new THREE.SphereGeometry(.17,16,12),glass,0,0,.1).scale.set(1.15,.75,.7);
+const arm=sd=>{const sh=grp(torso,sd*.42,.62,0);add(sh,new THREE.CapsuleGeometry(.07,.26,5,10),suit,0,-.2,0);const el=grp(sh,0,-.4,0);add(el,new THREE.CapsuleGeometry(.06,.24,5,10),dark,0,-.18,0);add(el,new THREE.SphereGeometry(.075,10,8),orange,0,-.38,0);return{sh,el}};
+const leg=sd=>{const hp=grp(hips,sd*.14,-.05,0);add(hp,new THREE.CapsuleGeometry(.1,.3,5,10),suit,0,-.22,0);const kn=grp(hp,0,-.44,0);add(kn,new THREE.CapsuleGeometry(.085,.32,5,10),dark,0,-.22,0);add(kn,new THREE.BoxGeometry(.17,.1,.3),orange,0,-.46,.05);return{hp,kn}};
+const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);player.scale.setScalar(.92);
+let ph=0;
+function animPlayer(now,dt,spd){const k=Math.min(1,spd/7);ph+=dt*(4+spd*.9);const sw=Math.sin(ph)*.75*k;
+if(!grounded){lL.hp.rotation.x=-.5;lR.hp.rotation.x=-.2;lL.kn.rotation.x=.9;lR.kn.rotation.x=.4;aL.sh.rotation.x=aR.sh.rotation.x=-.9;aL.el.rotation.x=aR.el.rotation.x=-.5}
+else{lL.hp.rotation.x=-sw;lR.hp.rotation.x=sw;lL.kn.rotation.x=Math.max(0,Math.sin(ph+1.3))*.9*k;lR.kn.rotation.x=Math.max(0,-Math.sin(ph+1.3))*.9*k;aL.sh.rotation.x=sw*.8;aR.sh.rotation.x=-sw*.8;aL.el.rotation.x=aR.el.rotation.x=-.25-.35*k}
+hips.position.y=.98+Math.abs(Math.sin(ph))*.04*k;torso.rotation.x=.12*k;torso.scale.y=1+Math.sin(now*.002)*.012}
+/* 生物: 凹凸のある皮膚・牙・光る口・棘・尻尾・四脚 */
+const skin=std({color:0x39463a,roughness:.85}),skinD=std({color:0x252d27,roughness:.9}),bone=std({color:0xd8d0b8,roughness:.5}),glow=std({color:0x8a3cff,emissive:0x9b3cff,emissiveIntensity:2.2}),eyeM=std({color:0xffa030,emissive:0xff7a10,emissiveIntensity:1.5}),spineM=std({color:0x3b2a55,emissive:0x5a1fa0,emissiveIntensity:.8});
+const creature=new THREE.Group();scene.add(creature);let CX=5,CZ=-13,CY=H(CX,CZ);const HX=5,HZ=-13;
+const shell=add(creature,lump(new THREE.IcosahedronGeometry(1,3),.07,2.5),skin,0,1.9,0);shell.scale.set(1.25,1,1.9);
+add(creature,lump(new THREE.IcosahedronGeometry(1,2),.05,3),skinD,0,1.55,.1).scale.set(1.1,.7,1.7);
+const neck=grp(creature,0,2.3,1.7);neck.rotation.x=.35;add(neck,new THREE.CapsuleGeometry(.55,.7,6,12),skin,0,0,.5).rotation.x=Math.PI/2;
+const crHead=grp(neck,0,0,1.2);add(crHead,lump(new THREE.IcosahedronGeometry(1,3),.06,3),skin,0,.1,.3).scale.set(.95,.8,1.2);
+const jaw=grp(crHead,0,-.25,.1);add(jaw,new THREE.BoxGeometry(.9,.2,1.1),skinD,0,-.05,.55);
+add(crHead,new THREE.SphereGeometry(.4,16,12),glow,0,-.12,.6).scale.set(1,.5,1);
+for(let i=0;i<7;i++){const x=-.42+i*.14;add(crHead,new THREE.ConeGeometry(.04,.2,5),bone,x,-.3,.95).rotation.x=Math.PI;add(jaw,new THREE.ConeGeometry(.04,.18,5),bone,x,.06,.98);if(i%2)add(crHead,new THREE.ConeGeometry(.07,.3,6),spineM,(i-3)*.12,.85,.05)}
+for(const[ex,ey,ez]of[[.5,.3,.2],[.4,.46,.5],[.25,.55,.75]])for(const sd of[-1,1])add(crHead,new THREE.SphereGeometry(.07,10,8),eyeM,sd*ex,ey,ez);
+for(let i=0;i<11;i++){const z=1.4-i*.3,y=1.9+Math.sqrt(Math.max(0,1-(z/1.9)**2))*.95,k=.45-i*.015;const c=add(creature,new THREE.ConeGeometry(.12,k+.3,6),spineM,0,y+.1,z);c.rotation.x=-.35}
+const tail=[];{let tp=creature;for(let i=0;i<5;i++){const g=grp(tp,0,i?0:1.8,i?-.9:-1.7);add(g,new THREE.CapsuleGeometry(.55*Math.pow(.78,i),.7,5,10),skin,0,0,-.45).rotation.x=Math.PI/2;tail.push(g);tp=g}}
+const cLegs=[];for(const[x,z]of[[-.95,1],[.95,1],[-.95,-.9],[.95,-.9]]){const hp=grp(creature,x,1.55,z);add(hp,new THREE.CapsuleGeometry(.27,.5,5,10),skin,0,-.4,0);const kn=grp(hp,0,-.8,0);add(kn,new THREE.CapsuleGeometry(.19,.5,5,10),skinD,0,-.4,0);add(kn,new THREE.BoxGeometry(.5,.18,.7),skinD,0,-.72,.12);for(let c=-1;c<=1;c++)add(kn,new THREE.ConeGeometry(.06,.3,6),bone,c*.17,-.72,.5).rotation.x=Math.PI/2;cLegs.push({hp,kn})}
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,2.75,48),new THREE.MeshBasicMaterial({color:0xf0c878,side:THREE.DoubleSide,transparent:true,opacity:.75}));ring.rotation.x=-Math.PI/2;ring.position.y=.06;creature.add(ring);
+const bc=[CX,CZ,2.2];cols.push(bc);
+let death=0,hitT=0,bv=0,cph=0,beastAggro=false,bite=2,bt=0;
+function animCreature(now,dt){const t=now*.001,pp=player.position,dx=pp.x-CX,dz=pp.z-CZ,d=Math.hypot(dx,dz),alive=cHp>0,near=alive&&d<26;
+bv=0;if(alive){const hx=HX-CX,hz=HZ-CZ,hd=Math.hypot(hx,hz)||1;
+if(d<11&&hd<45)beastAggro=true;else if(d>=30||hd>=50)beastAggro=false;
+if(beastAggro){if(d>4.2){bv=4.2;CX+=dx/d*bv*dt;CZ+=dz/d*bv*dt}else{bite-=dt;if(bite<=0){bite=2;bt=.5;takeDmg(15);hurt=4;popDmg(player.position,'-15',1.8,'#ff7a7a')}}}
+else if(hd>1.5){bv=3;CX+=hx/hd*bv*dt;CZ+=hz/hd*bv*dt;if(cHp<100)cHp=Math.min(100,cHp+dt*8);let ra=Math.atan2(hx,hz)-creature.rotation.y;ra=Math.atan2(Math.sin(ra),Math.cos(ra));creature.rotation.y+=ra*Math.min(1,dt*1.5)}
+CY=H(CX,CZ);bc[0]=CX;bc[1]=CZ}
+bt=Math.max(0,bt-dt);
+let a=Math.atan2(dx,dz)-creature.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));
+if(near)creature.rotation.y+=a*Math.min(1,dt*(beastAggro?2.5:.7));
+neck.rotation.y+=((near?clamp(a,-.8,.8):Math.sin(t*.3)*.2)-neck.rotation.y)*Math.min(1,dt*3);
+hitT=Math.max(0,hitT-dt);neck.rotation.x=.35+hitT*.8;shell.material.emissive.setRGB(hitT*1.5,0,0);
+const br=Math.sin(t*1.6);shell.scale.set(1.25+br*.02,1+br*.03,1.9);
+const jt=!alive?.75:bt>0?.95:(d<12?.5+Math.sin(t*5)*.1:.08+br*.05);jaw.rotation.x+=(jt-jaw.rotation.x)*Math.min(1,dt*4);
+cph+=dt*bv*1.8;const wk=Math.sin(cph)*.55*Math.min(1,bv/3);cLegs.forEach((l,i)=>{const s2=(i===0||i===3?1:-1)*wk;l.hp.rotation.x=Math.sin(t*.8+i*1.7)*.05+s2;l.kn.rotation.x=Math.max(0,Math.sin(t*.8+i*1.7))*.06+Math.max(0,-s2)*.8});
+tail.forEach((g,i)=>{g.rotation.y=Math.sin(t*1.5-i*.5)*.17*(alive?1:.2)});
+if(!alive)death=Math.min(1,death+dt*.7);
+creature.position.set(CX,CY-death*.55,CZ);creature.rotation.z=death*.45}
+/* ---------- 状態 ---------- */
+let hp=100,energy=100,cHp=100,third=true,yaw=0,pitch=-.1,vy=0,grounded=true,toastT,hudT=0;
+const keys={},touch={x:0,y:0},gp=[],Y=new THREE.Vector3(0,1,0);
+player.position.set(0,H(0,0),0);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1800)};
+const hud=()=>{xpHud();$('#hpText').textContent=`${Math.round(hp)} / ${Math.round(maxHp)}`;$('#hpBar').style.width=Math.min(100,hp/maxHp*100)+'%';$('#enText').textContent=`${Math.round(energy)} / ${Math.round(maxEn)}`;$('#enBar').style.width=Math.min(100,energy/maxEn*100)+'%'};
+function attack(){if(lvup.n)return;if(rangedAttack())return;if(energy<8)return toast('エネルギー不足');if(hitAnimal()){energy-=8;hud();return}if(cHp<=0)return toast('周囲に攻撃対象がいません');energy-=8;
+const dx=CX-player.position.x,dz=CZ-player.position.z,d=Math.hypot(dx,dz),fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+if(d<5.8&&(dx*fx+dz*fz)/d>.35){const dm=Math.round(wAtk()*evo.melee*(1+.02*(ST.str-10))*(.85+Math.random()*.3));cHp=Math.max(0,cHp-dm);hitT=.35;beastAggro=true;popDmg(creature.position,dm,2.6);shell.material.color.set(cHp?0x5f6e56:0x2a2a28);toast(cHp?`命中! 対象HP ${cHp}%`:'生物を討伐! 生命情報を吸収');if(!cHp){$('#obj').textContent='生物を討伐しました';$('#help').textContent='能力獲得は次の段階で実装します';ring.visible=false}}
+else toast(d<5.8?'対象の方を向いてください':'対象に近づいてください');hud()}
+const scan=()=>{if(energy<12)return toast('エネルギー不足');energy-=12;hud();toast('スキャン:近くに未知の生物反応')};
+let jumpBuf=0,coyote=0;const jump=()=>{jumpBuf=.15};
+const toggleView=()=>{third=!third;toast(third?'三人称視点':'一人称視点')};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyV')toggleView();if(e.code==='KeyQ')scan();if(e.code==='KeyE')gather();if(e.code==='KeyI')toggleInv();if(e.code==='KeyB')toggleDex();if(e.code==='KeyP')toggleAb();if(e.code==='KeyC')toggleCr();if(e.code==='KeyT')toggleSt();if(e.code==='KeyX')swapWeapon();if(e.code==='KeyG')toggleBuild();if(building&&e.code==='KeyR')bdRot();if(building&&e.code==='KeyZ')bdRm();if(e.code==='Enter')closeLv();const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(di>=0)useAb(di)});
+addEventListener('keyup',e=>keys[e.code]=false);
+$('#viewBtn').onclick=toggleView;$('#atkBtn').onclick=attack;$('#scanBtn').onclick=scan;$('#jumpBtn').onclick=jump;
+/* 視点ドラッグ(マウス・タッチ共通) */
+let dragId=null,lx=0,ly=0;const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{if(dragId!==null)return;dragId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(dragId)});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==dragId)return;yaw-=(e.clientX-lx)*.004;pitch=clamp(pitch-(e.clientY-ly)*.003,-.9,.5);lx=e.clientX;ly=e.clientY});
+const endDrag=e=>{if(e.pointerId===dragId)dragId=null};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+/* 仮想スティック */
+const pad=$('#touchpad'),stick=$('#stick');let padId=null;
+function setStick(e){const r=pad.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const l=Math.hypot(dx,dy),m=38;if(l>m){dx=dx/l*m;dy=dy/l*m}touch.x=dx/m;touch.y=-dy/m;stick.style.transform=`translate(${dx}px,${dy}px)`}
+const resetStick=e=>{if(e.pointerId!==padId)return;padId=null;touch.x=touch.y=0;stick.style.transform=''};
+pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(padId);setStick(e)});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)setStick(e)});pad.addEventListener('pointerup',resetStick);pad.addEventListener('pointercancel',resetStick);
+/* ---------- 昼夜・天候(エデン: 1日=20分) ---------- */
+const DAY=1200;let tod=.3,wx={rain:0,fog:0},wt={rain:0,fog:0},wLeft=40,wName='晴れ',clockT=1;
+const cDay=new THREE.Color(0x9fd3b4),cDusk=new THREE.Color(0xe39a72),cNight=new THREE.Color(0x07101c),cRain=new THREE.Color(0x6f8a88),sk=new THREE.Color(),sc=new THREE.Color(),sunWarm=new THREE.Color(0xffe2a8),sunDusk=new THREE.Color(0xff9a55),sunNight=new THREE.Color(0x6f8fd0);
+const stars=(()=>{const a=new Float32Array(1050);for(let i=0;i<350;i++){const u=Math.random()*6.283,v=Math.random()*1.3+.1,r=260;a.set([Math.cos(u)*Math.cos(v)*r,Math.sin(v)*r,Math.sin(u)*Math.cos(v)*r],i*3)}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));sky.add(m);return m})();
+const RN=900,rp=new Float32Array(RN*6),rb=new Float32Array(RN*3);for(let i=0;i<RN;i++)rb.set([(Math.random()-.5)*50,Math.random()*22,(Math.random()-.5)*50],i*3);
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xcfe3ee,transparent:true,opacity:0,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+function env(dt,now){const P=player.position;tod=(tod+dt/DAY)%1;
+const ang=(tod-.25)*Math.PI*2,el=Math.sin(ang),day=sm(-.08,.3,el),dusk=clamp(1-Math.abs(el)/.3,0,1);
+wLeft-=dt;if(wLeft<=0){wLeft=60+Math.random()*90;const r=Math.random(),n=r<.55?'晴れ':r<.8?'霧':'雨';wt=r<.55?{rain:0,fog:0}:r<.8?{rain:0,fog:1}:{rain:1,fog:.4};
+if(n!==wName){wName=n;toast(n==='晴れ'?'空が晴れてきた':n==='霧'?'霧が立ち込めてきた':'雨が降り始めた')}}
+const k=Math.min(1,dt*.25);wx.rain+=(wt.rain-wx.rain)*k;wx.fog+=(wt.fog-wx.fog)*k;
+sk.copy(cNight).lerp(cDay,day).lerp(cDusk,dusk*.55*day+dusk*.25);
+sk.lerp(sc.copy(cRain).multiplyScalar(.25+.75*day),Math.max(wx.rain*.8,wx.fog*.5));
+scene.background.copy(sk);scene.fog.color.copy(sk);
+const dense=Math.max(wx.fog,wx.rain*.6);scene.fog.near=22-16*dense;scene.fog.far=(120-75*dense)*(.75+.25*day);
+hemi.intensity=(.3+1.4*day)*(1-.5*wx.rain);
+sun.intensity=(.35+2.25*sm(-.1,.35,el))*(1-.65*Math.max(wx.rain,wx.fog*.5));
+sun.color.copy(sunNight).lerp(sunDusk,sm(-.1,.1,el)).lerp(sunWarm,sm(.1,.4,el));
+sun.position.set(P.x+Math.cos(ang)*38,P.y+Math.abs(el)*45+9,P.z+18);sun.target.position.copy(P);
+const night=1-day;stars.material.opacity=clamp(night*1.2-wx.rain-wx.fog*.6,0,1);
+capMat.emissiveIntensity=.6+night*2.6;spores.material.opacity=.45+.5*night;spores.material.size=.28+.2*night;
+rain.visible=wx.rain>.03&&!inShip;rain.material.opacity=.4*wx.rain;
+if(rain.visible){for(let i=0;i<RN;i++){let y=rb[i*3+1]-28*dt;if(y<0)y+=22;rb[i*3+1]=y;const x=P.x+rb[i*3],z=P.z+rb[i*3+2],yy=P.y+y;rp.set([x,yy,z,x+.25,yy+.9,z],i*6)}rg.attributes.position.needsUpdate=true}
+clockT+=dt;if(clockT>.5){clockT=0;const m=Math.floor(tod*1440);$('#clock').textContent=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} / ${wName}`}}
+/* ---------- 資源採集(素材品質★1〜5)と野生生物 ---------- */
+const PP=player.position,inv={};let xp=0,Tt=0,nodes=[],nearNode=null,goneCount=0,hurt=0,beastDone=false,promptTxt='',invOpen=false;
+const rollQ=()=>{const r=Math.random();return r<.5?1:r<.78?2:r<.92?3:r<.98?4:5};
+function note(t){const e=document.createElement('div');e.textContent=t;$('#notes').appendChild(e);setTimeout(()=>e.remove(),3200)}
+function renderInv(){const k=Object.keys(inv);$('#inv').innerHTML='<b>所持素材(仮表示)</b> / 経験値 '+xp+'<br>'+(k.length?k.map(n=>n+' '+inv[n].map((c,i)=>c?`★${i+1}×${c}`:'').filter(Boolean).join(' ')).join('<br>'):'まだ何もありません')}
+function toggleInv(){invOpen=!invOpen;$('#inv').style.display=invOpen?'block':'none';if(invOpen)renderInv()}
+function give(n,q,c){(inv[n]=inv[n]||[0,0,0,0,0])[q-1]+=c;note(`${n} ★${q} ×${c}`);if(invOpen)renderInv()}
+const mC=std({color:0x4aa0ff,emissive:0x1a60d0,emissiveIntensity:1.2,roughness:.3}),mL=std({color:0x6a4a34,roughness:1}),mS=std({color:0x5a8a3a}),mB=std({color:0xd8ff7a,emissive:0x7ad02a,emissiveIntensity:1.6});
+const gC=new THREE.ConeGeometry(.35,1.4,5).translate(0,.7,0),gL=new THREE.CylinderGeometry(.35,.4,2.4,8).rotateZ(Math.PI/2).translate(0,.4,0),gS=new THREE.CylinderGeometry(.03,.04,.8,6).translate(0,.4,0),gB=new THREE.SphereGeometry(.2,10,8).translate(0,.9,0);
+const TY={
+crystal:{name:'青晶石',xp:12,min:1,max:3,rare:['星核結晶',.05],mk(){const m=new THREE.Mesh(gC,mC);m.scale.set(1,.8+Math.random(),1);m.rotation.z=(Math.random()-.5)*.3;m.castShadow=true;return m}},
+herb:{name:'ルミナ草',xp:6,min:1,max:4,rare:['夜光の種',.04],mk(){const g=new THREE.Group();g.add(new THREE.Mesh(gS,mS),new THREE.Mesh(gB,mB));return g}},
+log:{name:'エデン材',xp:8,min:1,max:3,rare:null,mk(){const m=new THREE.Mesh(gL,mL);m.rotation.y=Math.random()*3;m.castShadow=true;return m}}};
+function addNode(T,x,z,o={}){const m=T.mk();m.position.set(x,H(x,z),z);scene.add(m);const n={T,m,x,z,alive:true,q:rollQ(),rs:0,...o};nodes.push(n);return n}
+const spot2=min=>{for(;;){const[x,z]=spot();if(Math.hypot(x,z)>min)return[x,z]}};
+for(const[k,c]of[['crystal',25],['herb',45],['log',18]])for(let i=0;i<c;i++){const[x,z]=spot2(10);addNode(TY[k],x,z)}
+function spawnCarcass(sp,x,z){const drops=sp.drops.map(([n,a,b])=>[n,a+Math.floor(Math.random()*(b-a+1))]).filter(d=>d[1]>0);
+const mk=()=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),std({color:sp.body,roughness:1}));b.position.y=.2;b.scale.set(.6*sp.s,.25*sp.s,sp.s);g.add(b);return g};
+addNode({name:sp.n+'の死骸',xp:10,rare:sp.rare,mk},x,z,{bio:true,drops,exp:Tt+90})}
+function gather(){const n=nearNode;if(!n){if(nearInt)nearInt.fn();return}const T=n.T,out=n.bio?n.drops:[[T.name,T.min+Math.floor(Math.random()*(T.max-T.min+1))]];
+for(const[nm,c]of out)give(nm,n.q,c);if(T.rare&&Math.random()<T.rare[1])give(T.rare[0],rollQ(),1);
+gainXp(T.xp);
+if(n.bio){n.gone=true;goneCount++;scene.remove(n.m)}else{n.alive=false;n.m.visible=false;n.rs=Tt+1200+Math.random()*2400}nearNode=null}
+$('#gatherBtn').onclick=gather;$('#invBtn').onclick=toggleInv;
+/* 野生生物(仮): 草食=逃げる / 中立=徘徊 / 敵対=追跡して噛みつく */
+const SP=[
+{n:'ミルクグリフ',kind:'herb',cnt:12,s:1,h:.95,hp:40,body:0xeee6dc,acc:0xc89a5a,eye:0x222222,horn:1,spd:2,flee:6.5,drops:[['肉塊',1,2],['白毛皮',0,2]],rare:['螺旋角',.08]},
+{n:'スパインバック',kind:'neu',cnt:8,s:1.1,h:.7,hp:60,body:0x2f4f7a,acc:0xff8a3a,eye:0xffaa30,fin:1,spd:1.6,drops:[['肉塊',1,3],['背びれ棘',0,2]],rare:['橙の背棘',.08]},
+{n:'ダスクファング',kind:'hos',cnt:5,s:.95,h:.8,hp:50,body:0x2a2330,acc:0x8a3cff,eye:0xb060ff,fang:1,spd:5.5,drops:[['肉塊',1,2],['鋭い牙',1,2]],rare:['闇の爪',.08]}];
+function makeAnimal(sp,x,z){const g=new THREE.Group(),s=sp.s,h=sp.h*s,m=std({color:sp.body,roughness:.8}),ma=std({color:sp.acc,roughness:.6}),me=std({color:sp.eye,emissive:sp.eye,emissiveIntensity:.8});
+add(g,new THREE.SphereGeometry(1,14,10),m,0,h,0).scale.set(.45*s,.4*s,.85*s);
+const hd=grp(g,0,h+.35*s,.95*s);add(hd,new THREE.SphereGeometry(1,12,10),m).scale.set(.22*s,.2*s,.3*s);
+for(const sd of[-1,1]){add(hd,new THREE.SphereGeometry(.05*s,8,6),me,sd*.15*s,.05*s,.2*s);if(sp.horn)add(hd,new THREE.ConeGeometry(.04*s,.4*s,5),ma,sd*.1*s,.3*s,-.02*s).rotation.z=-sd*.3;if(sp.fang)add(hd,new THREE.ConeGeometry(.025*s,.12*s,5),std({color:0xe8e0cc}),sd*.08*s,-.17*s,.28*s).rotation.x=Math.PI}
+if(sp.fin)for(let i=0;i<6;i++)add(g,new THREE.ConeGeometry(.07*s,.35*s,5),ma,0,h+.4*s,(.5-i*.18)*s);
+add(g,new THREE.ConeGeometry(.07*s,.6*s,6),m,0,h,-.95*s).rotation.x=-1.9;
+const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>{const l=grp(g,a*.28*s,h*.75,b*.5*s);add(l,new THREE.CapsuleGeometry(.07*s,h*.5,4,8),m,0,-h*.4,0);return l});
+g.position.set(x,H(x,z),z);scene.add(g);
+return{g,sp,hp:sp.hp,home:[x,z],legs,ph:Math.random()*6,wt:Math.random()*4,tx:x,tz:z,walk:false,yaw:Math.random()*6,dead:0,rs:0,atk:0,aggro:false}}
+const animals=[];for(const sp of SP)for(let i=0;i<sp.cnt;i++){const[x,z]=spot2(sp.kind==='hos'?35:14);animals.push(makeAnimal(sp,x,z))}
+function hitAnimal(){let b=null,bd=4.2;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+for(const a of animals){if(a.dead)continue;const dx=a.g.position.x-PP.x,dz=a.g.position.z-PP.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.3){b=a;bd=d}}
+if(!b)return false;const dm=Math.round(wAtk()*evo.melee*(1+.02*(ST.str-10))*(.85+Math.random()*.3));b.hp-=dm;b.aggro=true;popDmg(b.g.position,dm,1.2);
+if(b.hp<=0){b.dead=1;b.g.visible=false;b.rs=Tt+300;spawnCarcass({...b.sp,body:b.sp.body},b.g.position.x,b.g.position.z);toast(`${b.sp.n}を倒した`);absorb(b.sp.n);gainXp(xpOf(b.sp))}
+else toast(`${b.sp.n} HP ${Math.round(b.hp/b.sp.hp*100)}%`);return true}
+function updateAnimals(dt){for(const a of animals){const g=a.g,p=g.position,k=a.sp.kind;
+if(a.dead){if(Tt>a.rs){a.dead=0;a.hp=a.sp.hp;a.aggro=false;g.visible=true;p.set(a.home[0],H(a.home[0],a.home[1]),a.home[1])}continue}
+const dx=PP.x-p.x,dz=PP.z-p.z,d=Math.hypot(dx,dz)||1;let sx=0,sz=0,v=0;
+if(k==='herb'&&d<9){sx=-dx/d;sz=-dz/d;v=a.sp.flee}
+else if(k==='hos'&&(d<(isNight()?26:18)||a.aggro)&&d<40){sx=dx/d;sz=dz/d;v=d<1.6?0:a.sp.spd;if(d<1.8){a.atk-=dt;if(a.atk<=0){a.atk=1.2;takeDmg(7);hurt=4;popDmg(PP,'-7',1.8,'#ff7a7a')}}}
+else{a.wt-=dt;if(a.wt<=0){a.wt=3+Math.random()*5;const r=Math.random()*10,an=Math.random()*6.283;a.tx=a.home[0]+Math.cos(an)*r;a.tz=a.home[1]+Math.sin(an)*r;a.walk=Math.random()<.7}
+const ex=a.tx-p.x,ez=a.tz-p.z,ed=Math.hypot(ex,ez);if(a.walk&&ed>.8){sx=ex/ed;sz=ez/ed;v=a.sp.spd*.5}}
+if(v>0){p.x+=sx*v*dt;p.z+=sz*v*dt;let da=Math.atan2(sx,sz)-a.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));a.yaw+=da*Math.min(1,dt*6)}
+for(const[cx,cz,r]of cols){const ox=p.x-cx,oz=p.z-cz,od=Math.hypot(ox,oz),m=r+.5;if(od<m&&od>1e-4){p.x=cx+ox/od*m;p.z=cz+oz/od*m}}
+const rr=Math.hypot(p.x,p.z);if(rr>95){p.x*=95/rr;p.z*=95/rr}
+p.y=H(p.x,p.z);g.rotation.y=a.yaw;a.ph+=dt*v*2.2;const sw=Math.sin(a.ph)*.6*Math.min(1,v/3);a.legs[0].rotation.x=a.legs[3].rotation.x=sw;a.legs[1].rotation.x=a.legs[2].rotation.x=-sw}}
+function updateWorld(dt,now){Tt+=dt;updateAnimals(dt);dexTick(dt);abTick(dt);shipTick(dt);baseTick(dt);buildTick();
+if(cHp<=0&&!beastDone){beastDone=true;absorb('棘の巨獣');gainXp(400);spawnCarcass({n:'棘の巨獣',body:0x39463a,s:1.8,drops:[['巨獣の肉',2,4],['巨大な牙',1,2],['外骨格片',1,3]],rare:['紫核',.12]},CX+2.8,CZ)}
+nearNode=null;let bd=3.2;
+for(const n of nodes){if(n.gone)continue;
+if(n.bio){if(n.alive&&Tt>n.exp){n.gone=true;goneCount++;scene.remove(n.m);continue}}
+else if(!n.alive){if(Tt>n.rs){n.alive=true;n.m.visible=true;n.q=rollQ()}continue}
+const d=Math.hypot(n.x-PP.x,n.z-PP.z);if(d<bd){bd=d;nearNode=n}}
+if(goneCount>20){nodes=nodes.filter(n=>!n.gone);goneCount=0}
+nearInt=null;{let b2=2.6;for(const i of ints)if(i.on()){const d=Math.hypot(i.x()-PP.x,i.z()-PP.z);if(d<b2){b2=d;nearInt=i}}}const t=nearNode?`${nearNode.T.name}を採集 (E)`:nearInt?nearInt.label+' (E)':'';
+if(t!==promptTxt){promptTxt=t;const pe=$('#prompt');pe.textContent=t;pe.style.display=t?'block':'none';$('#gatherBtn').style.display=t?'block':'none'}
+hurt=Math.max(0,hurt-dt);if(!hurt&&hp<maxHp)hp=Math.min(maxHp,hp+dt*2);
+if(hp<=0){hp=maxHp;hurt=0;PP.set(0,H(0,0),0);vy=0;toast('倒れた… 目覚めた場所へ戻された')}}
+/* ---------- 戦闘表示・生物図鑑(初めて視界に入った時に自動登録) ---------- */
+const isNight=()=>Math.sin((tod-.25)*6.2832)<0,_pv=new THREE.Vector3();
+function popDmg(pos,txt,yo=1.5,col='#ffe9a0'){_pv.set(pos.x,pos.y+yo,pos.z).project(camera);if(_pv.z>1)return;const e=document.createElement('div');e.className='dmg';e.textContent=txt;e.style.cssText=`left:${(_pv.x*.5+.5)*innerWidth}px;top:${(-_pv.y*.5+.5)*innerHeight}px;color:${col}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+const DEX=[
+{n:'ミルクグリフ',c:'#eee6dc',hab:'草原・森の縁',diet:'草食',tem:'臆病(逃げる)',txt:'螺旋状の角を持つ小型の草食獣。'},
+{n:'スパインバック',c:'#2f4f7a',hab:'森',diet:'雑食',tem:'中立',txt:'背に橙の棘が並ぶ青灰色の獣。手を出さなければ無害。'},
+{n:'ダスクファング',c:'#2a2330',hab:'森の奥',diet:'肉食',tem:'敵対',txt:'紫の目を持つ暗色の捕食者。夜は索敵範囲が広がる。'},
+{n:'棘の巨獣',c:'#39463a',hab:'森の中央付近',diet:'肉食',tem:'敵対(縄張り)',txt:'背に棘、口に紫の光を宿す巨体。縄張りに入ると追ってくる。'}];
+const dex={},fr=new THREE.Frustum(),fm=new THREE.Matrix4(),dv=new THREE.Vector3();let dexT=0,dexOpen=false;
+const dot=c=>`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};border:1px solid #666;vertical-align:middle"></span>`;
+function renderDex(){$('#dexp').innerHTML='<b>生物図鑑</b> '+DEX.filter(d=>dex[d.n]).length+'/'+DEX.length+DEX.map(d=>dex[d.n]?`<div style="margin-top:6px">${dot(d.c)} <b>${d.n}</b><br>惑星:エデン / 生息地:${d.hab}<br>食性:${d.diet} / 性質:${d.tem}<br>${d.txt}</div>`:`<div style="margin-top:6px;opacity:.6">${dot('#000')} ？？？</div>`).join('')}
+function toggleDex(){dexOpen=!dexOpen;$('#dexp').style.display=dexOpen?'block':'none';if(dexOpen)renderDex()}
+$('#dexBtn').onclick=toggleDex;
+function dexTick(dt){dexT+=dt;if(dexT<.4)return;dexT=0;camera.updateMatrixWorld();fm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(fm);
+const see=(n,x,y,z)=>{if(dex[n])return;dv.set(x,y,z);if(dv.distanceTo(camera.position)<50&&fr.containsPoint(dv)){dex[n]=1;note('図鑑に登録: '+n);if(dexOpen)renderDex()}};
+for(const a of animals)if(!a.dead)see(a.sp.n,a.g.position.x,a.g.position.y+.8,a.g.position.z);
+if(cHp>0)see('棘の巨獣',CX,CY+1.8,CZ)}
+/* ---------- 特殊能力(生命情報の吸収・熟練度・4枠装備)と肉体進化 ---------- */
+const ABX=+new URLSearchParams(location.search).get('abx')||1; // テスト用: ?abx=5 で獲得確率5倍
+const AB={
+fire:{n:'炎弾',t:'proj',dmg:30,en:15,spd:28,col:0xff6a2a,cd:.5},ice:{n:'氷弾',t:'proj',dmg:20,en:12,spd:30,col:0x8fd8ff,cd:.4},
+rock:{n:'岩弾',t:'proj',dmg:45,en:25,spd:20,col:0x8a8a7a,cd:1.2},wind:{n:'風の刃',t:'proj',dmg:14,en:6,spd:42,col:0xbff5ff,cd:.25},
+thunder:{n:'雷撃',t:'aoe',dmg:22,en:22,r:7,col:0xfff06a,cd:1.5},poison:{n:'毒霧',t:'aoe',dmg:14,en:14,r:8,col:0x9be05a,cd:1},
+regen:{n:'自己再生',t:'heal',en:30,cd:6},blink:{n:'瞬間移動',t:'blink',en:20,cd:2}};
+const POOL={'ミルクグリフ':[['regen',.12],['wind',.08],['ice',.06]],'スパインバック':[['rock',.1],['poison',.08]],'ダスクファング':[['blink',.07],['thunder',.08]],'棘の巨獣':[['fire',.15],['rock',.06],['thunder',.06]]};
+const owned={},slots=[null,null,null,null],cdT={},evo={jump:1,speed:1,melee:1,regen:1},evoDone={};
+let healT=0,abOpen=false,evoSel=null;const shots=[],fxs=[],fxG=new THREE.SphereGeometry(.25,10,8),fxR=new THREE.RingGeometry(.85,1,32).rotateX(-Math.PI/2);
+const bs='min-height:30px;min-width:34px;padding:4px 8px;font-size:11px';
+function renderSlots(){$('#slots').innerHTML=slots.map((id,i)=>`<button data-i="${i}" style="min-width:76px;font-size:11px">${i+1}<br>${id?AB[id].n:'—'}</button>`).join('')}
+$('#slots').onclick=e=>{const b=e.target.closest('button');if(b)useAb(+b.dataset.i)};renderSlots();
+function learn(id){const a=AB[id];if(!owned[id]){owned[id]={lv:1,exp:0};note('新能力: '+a.n+' Lv1');toast('能力を獲得: '+a.n);const i=slots.indexOf(null);if(i>=0){slots[i]=id;renderSlots()}}
+else{const o=owned[id];o.exp+=20*(1+.02*(ST.int-10));while(o.exp>=100){o.exp-=100;o.lv++;if(o.lv%10===0)toast(a.n+' 強化!')}note(`${a.n} 熟練度 Lv${o.lv}`)}if(abOpen)renderAb()}
+function absorb(n){note('生命情報を吸収');for(const[id,pr]of POOL[n]||[])if(Math.random()<pr*ABX)learn(id)}
+function killAnimal(a){a.dead=1;a.g.visible=false;a.rs=Tt+300;spawnCarcass(a.sp,a.g.position.x,a.g.position.z);toast(`${a.sp.n}を倒した`);absorb(a.sp.n);gainXp(xpOf(a.sp))}
+function dmgAnimal(a,dm){a.hp-=dm;a.aggro=true;popDmg(a.g.position,dm,1.2);if(a.hp<=0)killAnimal(a)}
+function dmgBeast(dm){if(cHp<=0)return;cHp=Math.max(0,cHp-dm);hitT=.35;beastAggro=true;popDmg(creature.position,dm,2.6);if(!cHp){$('#obj').textContent='生物を討伐しました';ring.visible=false;shell.material.color.set(0x2a2a28)}}
+function fxRing(x,y,z,r,col){const o=new THREE.Mesh(fxR,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));o.position.set(x,y+.1,z);scene.add(o);fxs.push({o,r,t:0})}
+function aoeHit(r,dm){for(const a of animals)if(!a.dead&&Math.hypot(a.g.position.x-PP.x,a.g.position.z-PP.z)<r)dmgAnimal(a,Math.round(dm*(.9+Math.random()*.2)));if(cHp>0&&Math.hypot(CX-PP.x,CZ-PP.z)<r+2.2)dmgBeast(Math.round(dm*(.9+Math.random()*.2)))}
+function useAb(i){if(lvup.n)return;const id=slots[i];if(!id)return toast('スロットが空です');const a=AB[id],m=(1+.25*Math.floor(owned[id].lv/10))*(1+.01*(ST.int-10));if((cdT[id]||0)>Tt)return;if(energy<a.en)return toast('エネルギー不足');
+energy-=a.en;cdT[id]=Tt+a.cd;hud();const cp=Math.cos(pitch),dir=new THREE.Vector3(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);
+if(a.t==='proj'){const o=new THREE.Mesh(fxG,new THREE.MeshBasicMaterial({color:a.col}));o.position.set(PP.x,PP.y+1.4,PP.z).addScaledVector(dir,.8);scene.add(o);shots.push({o,v:dir.multiplyScalar(a.spd),life:1.6,dm:a.dmg*m})}
+else if(a.t==='aoe'){const r=a.r*(1+(m-1)*.5);fxRing(PP.x,PP.y,PP.z,r,a.col);aoeHit(r,a.dmg*m)}
+else if(a.t==='heal'){healT=4;fxRing(PP.x,PP.y,PP.z,2,0x7affb0)}
+else{fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff);PP.x-=Math.sin(yaw)*12;PP.z-=Math.cos(yaw)*12;const rr=Math.hypot(PP.x,PP.z);if(rr>98){PP.x*=98/rr;PP.z*=98/rr}fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff)}}
+function abTick(dt){if(healT>0){healT-=dt;hp=Math.min(maxHp,hp+10*(1+.25*Math.floor(((owned.regen||{}).lv||1)/10))*dt)}
+for(let i=shots.length-1;i>=0;i--){const s=shots[i],p=s.o.position;p.addScaledVector(s.v,dt);s.life-=dt;let hit=false;
+for(const a of animals){if(a.dead)continue;if(Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<1.4&&Math.abs(a.g.position.y+.8-p.y)<1.6){dmgAnimal(a,Math.round(s.dm*(.9+Math.random()*.2)));hit=true;break}}
+if(!hit&&cHp>0&&Math.hypot(CX-p.x,CZ-p.z)<2.8&&p.y<CY+3.8){dmgBeast(Math.round(s.dm*(.9+Math.random()*.2)));hit=true}
+if(hit||s.life<=0||p.y<H(p.x,p.z)){scene.remove(s.o);s.o.material.dispose();shots.splice(i,1)}}
+for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=f.t/.4;f.o.scale.setScalar(Math.max(.01,f.r*Math.min(1,k)));f.o.material.opacity=.8*(1-Math.min(1,k));if(k>=1){scene.remove(f.o);f.o.material.dispose();fxs.splice(i,1)}}}
+/* 肉体進化: 部位ごとに2ルート(片方を選ぶと不可逆)。確認ステップあり */
+const EV=[
+{id:'wing',part:'背部',n:'翼',grp:'back',fx:'背中に白い翼が生える / ジャンプ力 +40%・移動速度 -5%',cost:[['白毛皮',3],['肉塊',2]],ap:e=>{e.jump*=1.4;e.speed*=.95}},
+{id:'boost',part:'背部',n:'ブースター器官',grp:'back',fx:'背中に発光する噴射器官 / 移動速度 +25%・ジャンプ力 -10%',cost:[['背びれ棘',2],['肉塊',2]],ap:e=>{e.speed*=1.25;e.jump*=.9}},
+{id:'horn',part:'頭部',n:'角',grp:'head',fx:'頭に鋭い角 / 近接ダメージ +30%・エネルギー回復 -10%',cost:[['鋭い牙',2],['肉塊',2]],ap:e=>{e.melee*=1.3;e.regen*=.9}},
+{id:'orb',part:'頭部',n:'属性器官',grp:'head',fx:'肩に紫の発光器官 / エネルギー回復 +50%・近接ダメージ -10%',cost:[['鋭い牙',1],['肉塊',3]],ap:e=>{e.regen*=1.5;e.melee*=.9}}];
+const have=n=>(inv[n]||[]).reduce((a,b)=>a+b,0);
+function take(n,c){const q=inv[n];for(let i=0;i<5&&c>0;i++){const t=Math.min(q[i],c);q[i]-=t;c-=t}}
+function evoVis(id){const wm=std({color:0xe8f0ff,roughness:.6}),gm=std({color:0x8a3cff,emissive:0x8a3cff,emissiveIntensity:1.5});
+if(id==='wing')for(const sd of[-1,1]){const w=grp(torso,sd*.2,.55,-.32);w.rotation.z=-sd*.6;add(w,new THREE.BoxGeometry(1,.03,.5),wm,sd*.5,0,0)}
+if(id==='boost')for(const sd of[-1,1])add(torso,new THREE.CylinderGeometry(.06,.09,.55,8),std({color:0x23292d,emissive:0x2ad0ff,emissiveIntensity:.8}),sd*.15,.42,-.46);
+if(id==='horn')for(const sd of[-1,1])add(headG,new THREE.ConeGeometry(.05,.32,6),std({color:0xd8d0b8}),sd*.12,.24,.02).rotation.z=-sd*.35;
+if(id==='orb')for(const sd of[-1,1])add(torso,new THREE.SphereGeometry(.09,10,8),gm,sd*.4,.82,.03)}
+function renderAb(){let h='<b>習得能力</b>(1〜4キーで発動)<br>';const ids=Object.keys(owned);
+h+=ids.length?ids.map(id=>{const a=AB[id],o=owned[id];return `<div style="margin-top:4px">${a.n} Lv${o.lv}(強化${Math.floor(o.lv/10)}段階) EN${a.en}<br>装備: ${[0,1,2,3].map(i=>`<button style="${bs}${slots[i]===id?';border-color:#f0c878':''}" onclick="equipAb('${id}',${i})">${i+1}</button>`).join('')}</div>`}).join(''):'まだ能力がありません。生物を倒すと一定確率で獲得します。';
+h+='<hr style="border-color:#355"><b>肉体進化(不可逆)</b>';
+for(const e of EV){const done=evoDone[e.id],lock=!done&&EV.some(x=>x.grp===e.grp&&evoDone[x.id]),ok=e.cost.every(([n,c])=>have(n)>=c);
+h+=`<div style="margin-top:6px"><b>${e.part}: ${e.n}</b>${done?' (進化済み)':lock?' (別ルート選択済み)':''}<br>${e.fx}<br>必要: ${e.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}${!done&&!lock?`<br><button style="${bs}" ${ok?`onclick="evoPick('${e.id}')"`:'disabled'}>${ok?'確認する':'素材不足'}</button>`:''}</div>`;
+if(evoSel===e.id&&ok&&!done&&!lock)h+=`<div style="margin-top:4px;color:#f0c878">「${e.n}」に進化します。元には戻せません。<br><button class="act" style="${bs}" onclick="evoGo('${e.id}')">進化する</button> <button style="${bs}" onclick="evoPick(null)">やめる</button></div>`}
+$('#abp').innerHTML=h}
+window.equipAb=(id,i)=>{const j=slots.indexOf(id);if(j>=0)slots[j]=slots[i];slots[i]=id;renderSlots();renderAb()};
+window.evoPick=id=>{evoSel=id;renderAb()};
+window.evoGo=id=>{const e=EV.find(x=>x.id===id);if(!e.cost.every(([n,c])=>have(n)>=c))return;e.cost.forEach(([n,c])=>take(n,c));evoDone[id]=1;e.ap(evo);evoVis(id);evoSel=null;toast(e.n+'に進化した');renderAb();if(invOpen)renderInv()};
+function toggleAb(){const w=!abOpen;closeC();abOpen=w;$('#abp').style.display=abOpen?'block':'none';if(abOpen)renderAb()}
+$('#abBtn').onclick=toggleAb;
+/* ---------- 成長(経験値・レベル・ステータス)と装備・製作 ---------- */
+const RS=mulberry(SEED+7),K=['str','vit','agi','int'],KN={str:'STR',vit:'VIT',agi:'AGI',int:'INT'};
+const base={},alloc={str:0,vit:0,agi:0,int:0},ST={},ratio={str:1,vit:1,agi:1,int:1},draft={str:0,vit:0,agi:0,int:0};
+for(const k of K)base[k]=9+(RS()*5|0); // 個体差(固定シード=再抽選不可)
+let plv=1,maxHp=100,maxEn=100,crOpen=false,stOpen=false,wi=0,uidN=0;const lvup={n:0,pts:0},gear=[],eq={w:[null,null],a:{}};
+const need=l=>Math.round(40*Math.pow(l,1.6)),xpOf=sp=>({herb:25,neu:35,hos:50})[sp.kind]||30,q4=q=>1+.25*(q-1);
+function recalc(){for(const k of K)ST[k]=base[k]+alloc[k];maxHp=100+10*(plv-1);maxEn=100+3*(ST.int-10)}
+recalc();hp=maxHp;energy=maxEn;
+function xpHud(){const w=i=>eq.w[i]?eq.w[i].d.n+'★'+eq.w[i].q:'素手';$('#xpText').textContent=`Lv.${plv}  ${xp}/${need(plv)}  武器 ${wi?'':'▶'}${w(0)} / ${wi?'▶':''}${w(1)}`;$('#xpBar').style.width=xp/need(plv)*100+'%'}
+function gainXp(n){xp+=n;note('経験値 +'+n);let up=false;while(xp>=need(plv)){xp-=need(plv);plv++;lvup.n++;lvup.pts+=3;up=true}
+if(up){recalc();hp=Math.min(maxHp,hp+10);showLv();if(stOpen)renderSt()}xpHud();if(invOpen)renderInv()}
+function showLv(){const e=$('#lvup');e.style.display='block';e.innerHTML=`<b style="color:#f0c878;font-size:18px">LEVEL UP!</b><br>Lv.${plv}(+${lvup.n}) / ステータスポイント +${lvup.pts}<br><button class="act" onclick="closeLv()">OK (Enter)</button>`}
+window.closeLv=()=>{lvup.n=0;lvup.pts=0;$('#lvup').style.display='none'};
+function closeC(){abOpen=false;crOpen=false;stOpen=false;shMode='';for(const i of['abp','crp','stp','shp'])$('#'+i).style.display='none'}
+/* 戦闘への反映 */
+const defTotal=()=>Object.values(eq.a).reduce((a,i)=>a+(i?i.d.def*q4(i.q):0),0),wAtk=()=>{const w=eq.w[wi];return w?w.d.atk*q4(w.q):25},gj=()=>{const b=eq.a.back;return b?1.1+.04*b.q:1};
+function takeDmg(n){hp-=n*(100/(100+defTotal()*4))*(1-Math.min(.5,ST.vit*.005))}
+function swapWeapon(){wi^=1;const w=eq.w[wi];toast(wi?'サブ武器: ':'メイン武器: '+(w?w.d.n:'素手'));xpHud();if(crOpen)renderCr()}
+const _o=new THREE.Vector3(),_d=new THREE.Vector3(),_t=new THREE.Vector3();
+function rangedAttack(){const w=eq.w[wi];if(!w||w.d.type!=='r')return false;if(energy<4){toast('エネルギー不足');return true}energy-=4;hud();
+const cp=Math.cos(pitch),dm=()=>Math.round(wAtk()*(1+.015*(ST.int-10))*(.85+Math.random()*.3));_d.set(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);_o.set(PP.x,PP.y+1.4,PP.z);
+let best=null,bd=w.d.range;const test=(x,y,z,r,f)=>{_t.set(x-_o.x,y-_o.y,z-_o.z);const d=_t.length();if(d>bd||d<.5)return;if(_t.dot(_d)/d>d/Math.hypot(d,r)){bd=d;best=f}};
+for(const a of animals)if(!a.dead)test(a.g.position.x,a.g.position.y+.8,a.g.position.z,1.2,()=>dmgAnimal(a,dm()));
+if(cHp>0)test(CX,CY+1.8,CZ,2.6,()=>dmgBeast(dm()));
+const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([_o.clone().addScaledVector(_d,.8),_o.clone().addScaledVector(_d,bd)]),new THREE.LineBasicMaterial({color:0x7ff0e0}));scene.add(ln);setTimeout(()=>{scene.remove(ln);ln.geometry.dispose();ln.material.dispose()},80);
+if(best)best();else toast('外れた');return true}
+/* ステータス配分: 仮配分→確定。コストは配分済みが多いほど増加。確定後も全リセットで再配分可 */
+const spent=()=>{let t=0;for(const k of K)for(let i=0;i<alloc[k]+draft[k];i++)t+=1+Math.floor(i/20);return t},freePts=()=>3*(plv-1)-spent();
+const cost1=k=>1+Math.floor((alloc[k]+draft[k])/20);
+window.stAdd=(k,n)=>{for(let j=0;j<n;j++){if(freePts()<cost1(k))break;draft[k]++}renderSt()};
+window.stOk=()=>{for(const k of K){alloc[k]+=draft[k];draft[k]=0}recalc();renderSt();hud()};
+window.stClr=()=>{for(const k of K)draft[k]=0;renderSt()};
+window.stReset=()=>{for(const k of K){alloc[k]=0;draft[k]=0}recalc();renderSt();hud()};
+window.stRatio=(k,v)=>{ratio[k]=Math.max(0,+v||0)};
+window.stAuto=()=>{for(let g=0;g<999&&freePts()>0;g++){let b=null,bv=1e9;for(const k of K)if(ratio[k]>0){const v=(alloc[k]+draft[k])/ratio[k];if(v<bv){bv=v;b=k}}if(!b||freePts()<cost1(b))break;draft[b]++}renderSt()};
+function renderSt(){const D={str:'近接ダメージ',vit:'被ダメージ軽減',agi:'移動速度',int:'エネルギー・能力威力・熟練度'};
+let h=`<b>ステータス</b> Lv.${plv} / 残りポイント ${freePts()}<br>HP最大 ${maxHp}(Lvで自動増加) / EN最大 ${Math.round(maxEn)}`;
+for(const k of K)h+=`<div style="margin-top:5px"><b>${KN[k]}</b> ${ST[k]}${draft[k]?` → ${ST[k]+draft[k]}`:''} <span style="opacity:.7">(${D[k]})</span><br><button style="${bs}" onclick="stAdd('${k}',1)">+1</button><button style="${bs}" onclick="stAdd('${k}',10)">+10</button> コスト${cost1(k)}/pt 自動比率<input type=number min=0 value=${ratio[k]} style="width:44px" onchange="stRatio('${k}',this.value)"></div>`;
+h+=`<div style="margin-top:8px"><button style="${bs}" onclick="stAuto()">自動配分</button> <button class="act" style="${bs}" onclick="stOk()">確定</button> <button style="${bs}" onclick="stClr()">仮配分を戻す</button> <button style="${bs}" onclick="stReset()">全リセット</button></div>`;$('#stp').innerHTML=h}
+function toggleSt(){const w=!stOpen;closeC();stOpen=w;$('#stp').style.display=w?'block':'none';if(w)renderSt()}
+/* 製作(素材は同一品質で使用、完成品の品質=素材の品質)と装備 */
+const RC=[
+{id:'blade',t:'w',n:'ファングブレード',type:'m',atk:30,cost:[['鋭い牙',2],['エデン材',1]]},
+{id:'hammer',t:'w',n:'ストーンハンマー',type:'m',atk:38,cost:[['青晶石',2],['エデン材',2]]},
+{id:'pulse',t:'w',n:'パルスガン',type:'r',atk:18,range:40,cost:[['青晶石',3],['エデン材',1]]},
+{id:'plasma',adv:1,t:'w',n:'プラズマライフル',type:'r',atk:28,range:55,cost:[['青晶石',3],['背びれ棘',2],['鋭い牙',1]]},
+{id:'hood',t:'a',slot:'head',n:'ファーフード',def:3,cost:[['白毛皮',2]]},
+{id:'chest',t:'a',slot:'torso',n:'晶石の胸当て',def:6,cost:[['青晶石',3],['エデン材',1]]},
+{id:'guard',t:'a',slot:'arms',n:'ウッドガード',def:2,cost:[['エデン材',3]]},
+{id:'legs',t:'a',slot:'legs',n:'ファーレギンス',def:3,cost:[['白毛皮',2],['肉塊',1]]},
+{id:'glider',adv:1,t:'a',slot:'back',n:'グライダーパック',def:0,cost:[['青晶石',4],['背びれ棘',1]]}];
+const isEq=g=>eq.w.includes(g)||Object.values(eq.a).includes(g);
+window.craftIt=(id,q)=>{const r=RC.find(x=>x.id===id);if(r.adv&&!nearBench())return toast('製造台の近くで製作してください');if(!r.cost.every(([n,c])=>((inv[n]||[])[q-1]||0)>=c))return;r.cost.forEach(([n,c])=>inv[n][q-1]-=c);gear.push({uid:++uidN,id,q,d:r});toast(`${r.n} ★${q} を製作`);gainXp(15*q);renderCr();if(invOpen)renderInv()};
+window.eqG=(uid,k)=>{const g=gear.find(x=>x.uid===uid);if(g.d.t==='w'){const j=k==='m'?0:1;if(eq.w[1-j]===g)eq.w[1-j]=null;eq.w[j]=g}else eq.a[g.d.slot]=g;xpHud();renderCr()};
+function renderCr(){let h='<b>製作</b>(素材は同じ品質同士で使用)';
+for(const r of RC)h+=`<div style="margin-top:6px"><b>${r.n}</b>${r.adv?'[製造台]':''} ${r.t==='w'?(r.type==='r'?'遠距離 ':'近接 ')+'攻撃'+r.atk:r.slot==='back'?'背中: ジャンプ強化':'防御'+r.def+'('+{head:'頭',torso:'胴',arms:'腕',legs:'脚'}[r.slot]+')'}<br>必要: ${r.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}<br>${[1,2,3,4,5].map(q=>`<button style="${bs}" ${r.cost.every(([n,c])=>((inv[n]||[])[q-1]||0)>=c)?`onclick="craftIt('${r.id}',${q})"`:'disabled'}>★${q}</button>`).join('')}</div>`;
+h+='<hr style="border-color:#355"><b>所持装備</b>(X: メイン/サブ切替)';
+h+=gear.length?gear.map(g=>`<div style="margin-top:4px">${g.d.n} ★${g.q} ${g.d.t==='w'?`<button style="${bs}" onclick="eqG(${g.uid},'m')">メイン</button><button style="${bs}" onclick="eqG(${g.uid},'s')">サブ</button>`:`<button style="${bs}" onclick="eqG(${g.uid})">装備</button>`}${isEq(g)?' ✔':''}</div>`).join(''):'<br>まだありません';
+$('#crp').innerHTML=h}
+function toggleCr(){const w=!crOpen;closeC();crOpen=w;$('#crp').style.display=w?'block':'none';if(w)renderCr()}
+$('#crBtn').onclick=toggleCr;$('#stBtn').onclick=toggleSt;$('#wpBtn').onclick=swapWeapon;xpHud();
+/* ---------- 宇宙船(固定レイアウトの内部・研究・保管庫・惑星内飛行) ---------- */
+const X0=2000,sto={},techDone={};let inShip=false,flying=false,flight=null,nearInt=null,shMode='',site=null,atkCd=0,atkBuf=0;const held={atk:false};
+const shipPos=new THREE.Vector3(-8,H(-8,6),6),shipCol=[-8,6,3.2];cols.push(shipCol);
+const shipG=new THREE.Group();scene.add(shipG);
+{const hm=std({color:0xb9c4c8,metalness:.6,roughness:.4});add(shipG,new THREE.SphereGeometry(1,20,14),hm,0,1.9,0).scale.set(3.2,1.2,2.2);
+add(shipG,new THREE.SphereGeometry(1,14,10),glass,2.1,2.3,0).scale.set(1,.6,.8);
+for(const[x,z]of[[1.8,1.6],[1.8,-1.6],[-2,0]])add(shipG,new THREE.CylinderGeometry(.1,.14,1.4,6),dark,x,.7,z);
+for(const sd of[-1,1])add(shipG,new THREE.BoxGeometry(1.6,.1,1.6),hm,-1,1.7,sd*2.4);
+add(shipG,new THREE.CylinderGeometry(.5,.6,.3,12),std({color:0x2ad0ff,emissive:0x2ad0ff,emissiveIntensity:1.5}),-3.2,1.9,0).rotation.z=Math.PI/2}
+shipG.position.copy(shipPos);
+/* 内部(遠く離れた座標に配置): 研究室 | 操縦室 | 保管庫 */
+{const sh=new THREE.Mesh(new THREE.BoxGeometry(22,4,9),std({color:0x2b343a,metalness:.5,roughness:.6,side:THREE.BackSide}));sh.position.set(X0,2,0);scene.add(sh);
+add(scene,new THREE.BoxGeometry(22,.1,9),std({color:0x1b2227,metalness:.6,roughness:.4}),X0,-.05,0);
+for(const x of[-7,0,7]){add(scene,new THREE.BoxGeometry(4,.05,.4),std({color:0xcff8ff,emissive:0xcff8ff,emissiveIntensity:2}),X0+x,3.9,0);const pl=new THREE.PointLight(0xbff4ff,40,16,2);pl.position.set(X0+x,3.4,0);scene.add(pl)}
+for(const x of[-3.8,3.8]){add(scene,new THREE.BoxGeometry(.2,4,3),dark,X0+x,2,-3);add(scene,new THREE.BoxGeometry(.2,4,3),dark,X0+x,2,3);for(const z of[-4,-3,-2.2,2.2,3,4])cols.push([X0+x,z,.7])}
+const con=(x,z,col)=>{add(scene,new THREE.BoxGeometry(1.6,1,.7),dark,X0+x,.5,z);add(scene,new THREE.BoxGeometry(1.4,.6,.05),std({color:col,emissive:col,emissiveIntensity:1.6}),X0+x,1.3,z+.2).rotation.x=-.4;cols.push([X0+x,z,.9])};
+con(-8,-3.4,0x2ad0ff);con(0,-3.6,0x7aff9a);con(8,-3.4,0xffb04a);
+add(scene,new THREE.BoxGeometry(.15,2.2,1.6),std({color:0xd9622b,emissive:0xd9622b,emissiveIntensity:.6}),X0-10.9,1.1,0);
+for(let i=0;i<4;i++)add(scene,new THREE.BoxGeometry(1,1,1),std({color:0x4a5a50,metalness:.4}),X0+9.5,.5+(i>1?1:0),(i%2?1.2:-.2)+(i>1?.1:0));cols.push([X0+9.5,.5,1.2]);
+const win=new THREE.Mesh(new THREE.PlaneGeometry(5,2),new THREE.MeshBasicMaterial({color:0x061426,fog:false}));win.position.set(X0,2.1,-4.45);scene.add(win);
+const sa=new Float32Array(240);for(let i=0;i<80;i++)sa.set([X0+(Math.random()-.5)*4.8,1.2+Math.random()*1.8,-4.42],i*3);const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.BufferAttribute(sa,3));scene.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xffffff,size:.05,fog:false})));
+const lbl=(t,x)=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#7ff0e0';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText(t,128,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,fog:false}));sp.scale.set(3,.75,1);sp.position.set(X0+x,3.2,-3.8);scene.add(sp)};
+lbl('研究室',-8);lbl('操縦室',0);lbl('保管庫',8)}
+function enterShip(){endBuild();inShip=true;PP.set(X0-8.5,0,0);yaw=-Math.PI/2;vy=0;toast('宇宙船に入った')}
+function exitShip(){if(flying)return toast('飛行中は外に出られません');inShip=false;closeC();PP.set(shipPos.x+4.5,H(shipPos.x+4.5,shipPos.z),shipPos.z);yaw=Math.PI/2;vy=0}
+const openSh=m=>{closeC();shMode=m;$('#shp').style.display='block';renderSh()};
+const ints=[{x:()=>shipPos.x+4,z:()=>shipPos.z,on:()=>!inShip&&!flying,label:'宇宙船に入る',fn:enterShip},
+{x:()=>X0-9.2,z:()=>0,on:()=>inShip,label:'外へ出る',fn:exitShip},
+{x:()=>X0-8,z:()=>-2.5,on:()=>inShip,label:'研究端末を使う',fn:()=>openSh('res')},
+{x:()=>X0,z:()=>-2.7,on:()=>inShip,label:'操縦席につく',fn:()=>openSh('nav')},
+{x:()=>X0+8,z:()=>-2.5,on:()=>inShip,label:'保管庫を開く',fn:()=>{curSto=sto;openSh('sto')}}];
+/* 保管庫: 手動で転送(インベントリと別管理・容量無制限) */
+window.xfer=(t,n,q,c)=>{const[a,b]=t==='i2s'?[inv,curSto]:[curSto,inv];const m=Math.min(a[n][q],c);a[n][q]-=m;(b[n]=b[n]||[0,0,0,0,0])[q]+=m;renderSh();if(invOpen)renderInv()};
+window.xferAll=t=>{const[a,b]=t==='i2s'?[inv,curSto]:[curSto,inv];for(const n in a){const r=b[n]=b[n]||[0,0,0,0,0];a[n].forEach((c,i)=>{r[i]+=c;a[n][i]=0})}renderSh();if(invOpen)renderInv()};
+/* 研究(素材消費・その場で完了。インベントリ+保管庫の合計から消費) */
+const TECH=[{id:'auto',n:'自動採集技術',cost:[['青晶石',6],['エデン材',6]],req:null},{id:'sahara',n:'サハラ航行',cost:[['青晶石',5],['ルミナ草',5]],req:null},{id:'frost',n:'フロスト航行',cost:[['青晶石',8],['鋭い牙',3]],req:'sahara'}];
+const haveAll=n=>have(n)+(sto[n]||[]).reduce((a,b)=>a+b,0);
+function takeAny(n,c){for(const src of[inv,sto]){const a=src[n];if(!a)continue;for(let i=0;i<5&&c>0;i++){const t=Math.min(a[i],c);a[i]-=t;c-=t}}}
+window.doTech=id=>{const t=TECH.find(x=>x.id===id);if(techDone[id]||!t.cost.every(([n,c])=>haveAll(n)>=c))return;t.cost.forEach(([n,c])=>takeAny(n,c));techDone[id]=1;toast(t.n+' 研究完了');gainXp(50);renderSh();if(invOpen)renderInv()};
+/* 着陸地点マップ: 地形の傾斜・障害物・危険生物を判定し、宇宙船が実際に飛行して自動着陸 */
+const mapCv=document.createElement('canvas');mapCv.width=mapCv.height=230;mapCv.style.cssText='width:100%;max-width:300px;border:1px solid #356;touch-action:none';
+const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=115;{const c=mapBase.getContext('2d'),im=c.createImageData(115,115);for(let j=0;j<115;j++)for(let i=0;i<115;i++){const h=H((i/115-.5)*230,(j/115-.5)*230);im.data.set([40,clamp(110+h*9,50,235),80,255],(j*115+i)*4)}c.putImageData(im,0,0)}
+function drawMap(){const c=mapCv.getContext('2d');c.drawImage(mapBase,0,0,230,230);c.strokeStyle='#ffffff55';c.beginPath();c.arc(115,115,88,0,6.283);c.stroke();
+c.fillStyle='#7ff0e0';c.fillRect(shipPos.x+115-4,shipPos.z+115-4,8,8);if(!inShip){c.fillStyle='#f0c878';c.beginPath();c.arc(PP.x+115,PP.z+115,3,0,6.283);c.fill()}
+if(site){c.strokeStyle=site.ok?'#9aff9a':'#ff7a7a';c.lineWidth=2;c.beginPath();c.arc(site.x+115,site.z+115,6,0,6.283);c.stroke();c.lineWidth=1}}
+mapCv.onpointerdown=e=>{const r=mapCv.getBoundingClientRect();site=checkSite((e.clientX-r.left)/r.width*230-115,(e.clientY-r.top)/r.height*230-115);renderSh()};
+function checkSite(x,z){let m='';if(Math.hypot(x,z)>88)m='マップ外縁には着陸できません';else{const hs=[H(x,z),H(x+5,z),H(x-5,z),H(x,z+5),H(x,z-5)];
+if(Math.max(...hs)-Math.min(...hs)>2.2)m='傾斜が大きく着陸できません';else if(cols.some(c=>c!==shipCol&&Math.hypot(c[0]-x,c[1]-z)<c[2]+4))m='障害物が近く着陸できません';
+else if(animals.some(a=>!a.dead&&a.sp.kind==='hos'&&Math.hypot(a.g.position.x-x,a.g.position.z-z)<12)||(cHp>0&&Math.hypot(CX-x,CZ-z)<18))m='危険な生物が近くにいます'}
+return{x,z,ok:!m,msg:m||'着陸可能'}}
+window.landGo=()=>{if(!site||!site.ok||flying)return;flight={t:0,dur:5,from:shipPos.clone(),to:new THREE.Vector3(site.x,H(site.x,site.z),site.z)};flying=true;shipG.rotation.y=Math.atan2(site.x-shipPos.x,site.z-shipPos.z)-Math.PI/2;toast('着陸地点へ飛行中…');renderSh()};
+function shipTick(dt){if(flying){flight.t+=dt;const k=Math.min(1,flight.t/flight.dur),e=k*k*(3-2*k);shipPos.lerpVectors(flight.from,flight.to,e);shipPos.y+=Math.sin(Math.PI*k)*35;
+if(k>=1){flying=false;shipPos.copy(flight.to);toast('着陸完了');if(shMode)renderSh()}}shipG.position.copy(shipPos);shipCol[0]=shipPos.x;shipCol[1]=shipPos.z}
+const PL=[{n:'エデン',t:null},{n:'サハラ',t:'sahara'},{n:'フロスト',t:'frost'}];
+function renderSh(){const el=$('#shp'),hr='<hr style="border-color:#355">';
+if(shMode==='sto'){const row=(src,tag)=>{const k=Object.keys(src).filter(n=>src[n].some(c=>c));return k.length?k.map(n=>`<div>${n} `+src[n].map((c,i)=>c?`★${i+1}×${c} <button style="${bs}" onclick="xfer('${tag}','${n}',${i},1)">1</button><button style="${bs}" onclick="xfer('${tag}','${n}',${i},999)">全</button>`:'').join(' ')+'</div>').join(''):'<div>なし</div>'};
+el.innerHTML=`<b>${curSto===sto?'宇宙船の保管庫':'拠点の保管箱'}</b>(容量無制限・インベントリとは別管理)<br><button style="${bs}" onclick="xferAll('i2s')">全て預ける</button> <button style="${bs}" onclick="xferAll('s2i')">全て取り出す</button>${hr}<b>所持素材 → 預ける</b>${row(inv,'i2s')}${hr}<b>保管庫 → 取り出す</b>${row(curSto,'s2i')}`}
+else if(shMode==='res'){el.innerHTML='<b>研究端末</b>(素材を消費してその場で完了。保管庫の素材も使用)'+TECH.map(t=>{const ok=t.cost.every(([n,c])=>haveAll(n)>=c),lock=t.req&&!techDone[t.req];return `<div style="margin-top:6px"><b>${t.n}</b> ${techDone[t.id]?'(研究済み)':''}<br>必要: ${t.cost.map(([n,c])=>`${n} ${haveAll(n)}/${c}`).join(' , ')}${techDone[t.id]?'':`<br><button style="${bs}" ${ok&&!lock?`onclick="doTech('${t.id}')"`:'disabled'}>${lock?'前提研究が必要':ok?'研究する':'素材不足'}</button>`}</div>`}).join('')}
+else if(shMode==='nav'){el.innerHTML=`<b>操縦室</b> ${flying?'(飛行中…)':'(着陸中)'}<br>マップをタップして着陸地点を選択(上空を飛行して自動着陸)<div id="mapBox"></div><div style="margin:4px 0">${site?site.msg:'地点未選択'}</div><button class="act" style="${bs}" ${site&&site.ok&&!flying?'':'disabled'} onclick="landGo()">この地点へ着陸</button>${hr}<b>惑星間移動</b>`+PL.map(p=>`<div style="margin-top:4px">${p.n} ${!p.t?'(現在地)':techDone[p.t]?`解放済み <button style="${bs}" onclick="toast('他惑星のマップは次のフェーズで追加します')">移動</button>`:'未解放(研究が必要)'}</div>`).join('');$('#mapBox').appendChild(mapCv);drawMap()}}
+window.toast=toast;
+/* 操作ボタンはpointerdownで処理(別の指でスティックを操作中でも反応する)。攻撃は長押しで連続 */
+for(const[id,f]of Object.entries({atkBtn:()=>{atkBuf=.15;held.atk=true},jumpBtn:jump,scanBtn:scan,gatherBtn:gather,viewBtn:toggleView,wpBtn:swapWeapon,abBtn:toggleAb,dexBtn:toggleDex,invBtn:toggleInv,crBtn:toggleCr,stBtn:toggleSt})){const b=$('#'+id);b.onclick=null;b.addEventListener('pointerdown',e=>{e.preventDefault();f()})}
+$('#slots').onclick=null;$('#slots').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();useAb(+b.dataset.i)}});
+addEventListener('pointerup',()=>held.atk=false);addEventListener('pointercancel',()=>held.atk=false);
+/* ---------- 拠点建築(床・壁・屋根・柱+設備)と自動採集 ---------- */
+const FL=new Map(),pieces=[],mach=[],occ=new Set(),bsto={};let curSto=sto,building=false,removing=false,bsel='floor',brot=0,ghost=null,ghostKey='';
+const bm=std({color:0x8a6a4a,roughness:.9}),bm2=std({color:0x6e7f86,metalness:.4,roughness:.6}),bg=std({color:0x3a4a44,emissive:0x2aff8a,emissiveIntensity:.6}),bc2=std({color:0x2a343a,emissive:0x2ad0ff,emissiveIntensity:.9}),bo=std({color:0xd9822b,roughness:.7});
+const bx=(g,w,h,d,m,x,y,z)=>add(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+const BP={
+floor:{n:'床',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,1.2,4,bm,0,-.6,0)},
+wall:{n:'壁',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,3,.3,bm,0,1.5,0)},
+door:{n:'扉口',st:1,cost:[['エデン材',2]],mk:g=>{bx(g,.9,3,.3,bm,-1.55,1.5,0);bx(g,.9,3,.3,bm,1.55,1.5,0);bx(g,2.2,.7,.3,bm,0,2.65,0)}},
+roof:{n:'屋根',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,.3,4,bm2,0,3.15,0)},
+pillar:{n:'柱',st:1,cost:[['エデン材',1]],mk:g=>add(g,new THREE.CylinderGeometry(.25,.3,3,8),bm,0,1.5,0)},
+box:{n:'保管箱',cost:[['エデン材',3]],mk:g=>{bx(g,1.2,.9,.9,bo,0,.45,0);bx(g,1.25,.1,.95,bm2,0,.95,0)}},
+gen:{n:'発電機',cost:[['青晶石',4],['エデン材',2]],mk:g=>add(g,new THREE.CylinderGeometry(.5,.55,1.2,12),bg,0,.6,0)},
+bench:{n:'製造台',cost:[['エデン材',4],['青晶石',2]],mk:g=>{bx(g,1.8,.9,.9,bm2,0,.45,0);bx(g,1.5,.5,.05,bc2,0,1.2,-.3).rotation.x=-.4}},
+miner:{n:'採掘機',tech:'auto',cost:[['青晶石',6],['エデン材',3]],mk:g=>{bx(g,1.4,1,1.4,bm2,0,.5,0);add(g,new THREE.ConeGeometry(.3,1,6),bc2,0,1.5,0).rotation.x=Math.PI}},
+coll:{n:'収集装置',tech:'auto',cost:[['青晶石',3],['エデン材',3]],mk:g=>{bx(g,1.2,.8,1.2,bm2,0,.4,0);add(g,new THREE.SphereGeometry(.4,12,10),bg,0,1.1,0)}}};
+const nearBench=()=>pieces.some(p=>p.t==='bench'&&Math.hypot(p.x-PP.x,p.z-PP.z)<6);
+function gh(x,z,py){let b=H(x,z);const f=FL.get(Math.round(x/4)+','+Math.round(z/4));if(f&&f.top<=py+1.3&&f.top>b)b=f.top;return b}
+function takeI(n,c){const a=inv[n];if(!a)return;for(let i=0;i<5&&c>0;i++){const t=Math.min(a[i],c);a[i]-=t;c-=t}}
+function snap(t,x,z){if(t==='floor'||t==='roof')return[Math.round(x/4)*4,Math.round(z/4)*4];
+if(t==='wall'||t==='door')return brot?[Math.round((x-2)/4)*4+2,Math.round(z/4)*4]:[Math.round(x/4)*4,Math.round((z-2)/4)*4+2];
+if(t==='pillar')return[Math.round((x-2)/4)*4+2,Math.round((z-2)/4)*4+2];return[Math.round(x),Math.round(z)]}
+const pkey=(t,x,z)=>((t==='door'?'wall':t)+x+','+z+(t==='wall'||t==='door'?brot:''));
+function chk(t,x,z){const d=BP[t];if(occ.has(pkey(t,x,z)))return{msg:'すでに設置されています'};if(Math.hypot(x,z)>90)return{msg:'外周には設置できません'};
+if(d.tech&&!techDone[d.tech])return{msg:'研究が必要です(宇宙船の研究端末)'};if(!d.cost.every(([n,c])=>have(n)>=c))return{msg:'素材が足りません'};
+if(!d.st){if(pieces.some(p=>!p.st&&Math.hypot(p.x-x,p.z-z)<1.6))return{msg:'ほかの設備に近すぎます'};return{ok:1,by:gh(x,z,PP.y+.5)}}
+const hs=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]].map(([a,b])=>H(x+a,z+b)),mx=Math.max(...hs),mn=Math.min(...hs);let near=null,nd=6.5;
+for(const p of pieces)if(p.st){const k=Math.hypot(p.x-x,p.z-z);if(k<nd){nd=k;near=p}}
+if(t==='roof'&&!near)return{msg:'屋根は壁・柱・床の近くに設置します'};
+const by=near?near.by:Math.ceil(mx*2)/2;if(by<mx-.3)return{msg:'地形が高く設置できません'};if(by-mn>1.2)return{msg:'地面との段差が大きすぎます'};return{ok:1,by}}
+function addPiece(t,x,z,rot,by){const d=BP[t],g=new THREE.Group();d.mk(g);g.position.set(x,by,z);g.rotation.y=rot?Math.PI/2:0;scene.add(g);
+const p={t,x,z,rot,by,g,st:d.st,cols:[],key:pkey(t,x,z),tm:0,alt:0,buf:[]};pieces.push(p);occ.add(p.key);
+const cc=(a,b,r)=>{const c=[a,b,r];cols.push(c);p.cols.push(c)};
+if(t==='floor')FL.set(Math.round(x/4)+','+Math.round(z/4),{top:by});
+if(t==='wall')for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.45);
+if(t==='door')for(const i of[-1.55,1.55])cc(rot?x:x+i,rot?z+i:z,.45);
+if(t==='pillar')cc(x,z,.5);
+if(!d.st){cc(x,z,.8);const lab={box:'保管箱を開く',bench:'製造台(製作メニュー)',gen:'発電機の状態を見る',miner:'採掘機を確認・回収',coll:'収集装置を確認・回収'}[t];
+p.int={x:()=>x,z:()=>z,on:()=>!inShip,label:lab,fn:()=>{if(t==='box'){curSto=bsto;openSh('sto')}else if(t==='bench')toggleCr();else if(t==='gen')toast('発電中(半径25mの機械に電力供給)');
+else{const b=p.buf.splice(0);b.forEach(([n,q,c])=>give(n,q,c));if(!b.length)toast(!pieces.some(g2=>g2.t==='gen'&&Math.hypot(g2.x-x,g2.z-z)<25)?'電力がありません(発電機を近くに設置)':pieces.some(g2=>g2.t==='box'&&Math.hypot(g2.x-x,g2.z-z)<25)?'稼働中(産出物は保管箱へ自動搬送)':'稼働中(近くに保管箱があれば自動搬送)')}}};
+ints.push(p.int);if(t==='miner'||t==='coll'){p.spin=g.children[1];mach.push(p)}}}
+function removePiece(p){scene.remove(p.g);p.cols.forEach(c=>{const i=cols.indexOf(c);if(i>=0)cols.splice(i,1)});occ.delete(p.key);if(p.t==='floor')FL.delete(Math.round(p.x/4)+','+Math.round(p.z/4));
+if(p.int)ints.splice(ints.indexOf(p.int),1);const m=mach.indexOf(p);if(m>=0)mach.splice(m,1);pieces.splice(pieces.indexOf(p),1);
+BP[p.t].cost.forEach(([n,c])=>(inv[n]=inv[n]||[0,0,0,0,0])[0]+=c);toast(BP[p.t].n+'を撤去(素材は★1で返却)')}
+const aim=()=>[PP.x-Math.sin(yaw)*6,PP.z-Math.cos(yaw)*6];
+function buildAct(){const[ax,az]=aim();if(removing){let b=null,bd=3.2;for(const p of pieces){const d=Math.hypot(p.x-ax,p.z-az);if(d<bd){bd=d;b=p}}return b?removePiece(b):toast('撤去する建材が近くにありません')}
+const[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z);if(!r.ok)return toast(r.msg);BP[bsel].cost.forEach(([n,c])=>takeI(n,c));addPiece(bsel,x,z,brot,r.by);gainXp(5);renderBd()}
+function buildTick(){if(!building){if(ghost)ghost.visible=false;return}
+const[ax,az]=aim(),[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z),m=$('#bdMsg');
+if(ghostKey!==bsel){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel}
+ghost.visible=!removing;ghost.position.set(x,r.by!==undefined?r.by:gh(x,z,PP.y+.5),z);ghost.rotation.y=brot?Math.PI/2:0;ghost.traverse(o=>{if(o.isMesh)o.material.color.set(r.ok?0x66ff88:0xff6666)});
+if(m)m.textContent=removing?'撤去: 消したい建材の近くを狙って F':(r.ok?'設置できます':r.msg)}
+function baseTick(dt){for(const p of mach){if(!pieces.some(g=>g.t==='gen'&&Math.hypot(g.x-p.x,g.z-p.z)<25))continue;p.spin.rotation.y+=dt*3;p.tm+=dt;
+if(p.tm>=40){p.tm=0;const nm=p.t==='miner'?'青晶石':(p.alt^=1)?'ルミナ草':'エデン材',q=rollQ(),c=1+(Math.random()*2|0),bo2=pieces.find(g=>g.t==='box'&&Math.hypot(g.x-p.x,g.z-p.z)<25);
+if(bo2){(bsto[nm]=bsto[nm]||[0,0,0,0,0])[q-1]+=c;note(`[自動] ${nm} ★${q} ×${c} を保管箱へ`)}else if(p.buf.length<20)p.buf.push([nm,q,c])}}}
+function renderBd(){$('#bdp').innerHTML=`<b>建築モード</b> (F/攻撃ボタン: ${removing?'撤去':'設置'})<br>`+Object.keys(BP).map(k=>{const d=BP[k],lock=d.tech&&!techDone[d.tech];return `<button style="${bs}${bsel===k&&!removing?';border-color:#f0c878':''}" ${lock?'disabled':''} onclick="bdSel('${k}')">${d.n}${lock?'🔒':''}</button>`}).join(' ')
++`<div style="margin:4px 0;font-size:11px">必要: ${BP[bsel].cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}</div><button style="${bs}" onclick="bdRot()">回転(R)</button> <button style="${bs}${removing?';border-color:#ff7a7a':''}" onclick="bdRm()">撤去(Z)</button> <button style="${bs}" onclick="endBuild()">終了(G)</button><div id="bdMsg" style="margin-top:4px;color:#f0c878"></div>`}
+window.bdSel=k=>{bsel=k;removing=false;renderBd()};window.bdRot=()=>{brot^=1};window.bdRm=()=>{removing=!removing;renderBd()};window.endBuild=endBuild;
+function endBuild(){building=false;$('#bdp').style.display='none'}
+function toggleBuild(){if(inShip)return toast('船内では建築できません');if(building)return endBuild();building=true;closeC();$('#bdp').style.display='block';renderBd()}
+$('#bdBtn').addEventListener('pointerdown',e=>{e.preventDefault();toggleBuild()});
+/* ---------- メインループ ---------- */
+const head=new THREE.Vector3(),dir=new THREE.Vector3();let prev=performance.now();
+function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;
+let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+touch.y,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+touch.x;
+const g=navigator.getGamepads?navigator.getGamepads()[0]:null;
+if(g){const dz=v=>Math.abs(v)<.15?0:v,dn=i=>!!(g.buttons[i]&&g.buttons[i].pressed),edge=(i,fn)=>{if(dn(i)&&!gp[i])fn();gp[i]=dn(i)};
+s+=dz(g.axes[0]);f-=dz(g.axes[1]);yaw-=dz(g.axes[2])*dt*2.6;pitch=clamp(pitch-dz(g.axes[3])*dt*1.8,-.9,.5);edge(0,jump);if(dn(2)||dn(7))atkBuf=.15;edge(3,toggleView);edge(1,scan);edge(4,gather);edge(5,swapWeapon);[12,15,13,14].forEach((b,i)=>edge(b,()=>useAb(i)))}
+atkCd=Math.max(0,atkCd-dt);atkBuf-=dt;if(atkCd<=0&&(atkBuf>0||held.atk||keys.KeyF)){(building?buildAct:attack)();atkCd=.35;atkBuf=0}
+const P=player.position;dir.set(s,0,-f);const len=dir.length();
+if(len>.05){if(len>1)dir.divideScalar(len);dir.applyAxisAngle(Y,yaw);P.x+=dir.x*7*evo.speed*(1+.01*(ST.agi-10))*dt;P.z+=dir.z*7*evo.speed*(1+.01*(ST.agi-10))*dt;player.rotation.y=Math.atan2(dir.x,dir.z)}
+for(const[cx,cz,r]of cols){const dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz),m=r+.45;if(d<m&&d>1e-4){P.x=cx+dx/d*m;P.z=cz+dz/d*m}}
+const rr=Math.hypot(P.x,P.z);if(!inShip&&rr>98){P.x*=98/rr;P.z*=98/rr}if(inShip){P.x=clamp(P.x,X0-10,X0+10);P.z=clamp(P.z,-3.8,3.8)}
+const gy=inShip?0:gh(P.x,P.z,P.y);vy-=26*dt;P.y+=vy*dt;if(P.y<=gy||(vy<=0&&P.y-gy<.3)){P.y=gy;vy=0;grounded=true;coyote=.12}else{grounded=false;coyote-=dt}
+if(jumpBuf>0){jumpBuf-=dt;if(grounded||coyote>0){vy=9*evo.jump*gj();grounded=false;coyote=0;jumpBuf=0}}
+animPlayer(now,dt,len>.05?Math.min(len,1)*7:0);
+/* カメラ: 一人称は目の位置、三人称は後方から */
+head.set(P.x,P.y+1.75,P.z);const cp=Math.cos(pitch),sp=Math.sin(pitch);player.visible=third;
+if(third){camera.position.set(head.x+Math.sin(yaw)*cp*6.5,head.y-sp*6.5+.6,head.z+Math.cos(yaw)*cp*6.5);camera.position.y=Math.max(camera.position.y,(inShip?0:H(camera.position.x,camera.position.z))+.7);if(inShip){camera.position.x=clamp(camera.position.x,X0-10.3,X0+10.3);camera.position.z=clamp(camera.position.z,-4.1,4.1);camera.position.y=Math.min(camera.position.y,3.6)}camera.lookAt(head)}
+else{camera.position.copy(head);camera.lookAt(head.x-Math.sin(yaw)*cp,head.y+sp,head.z-Math.cos(yaw)*cp)}
+env(dt,now);sky.position.copy(camera.position);
+spores.position.y=Math.sin(now*.0006)*.4;spores.rotation.y=now*.00003;
+animCreature(now,dt);updateWorld(dt,now);
+energy=Math.min(maxEn,energy+dt*(3+.15*(ST.int-10))*evo.regen);hudT+=dt;if(hudT>.1){hudT=0;hud()}
+renderer.render(scene,camera);requestAnimationFrame(frame)}
+hud();requestAnimationFrame(frame);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
