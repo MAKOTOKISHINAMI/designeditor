@@ -4,11 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 12</title>
+<title>CREATURE PLANET — Prototype 13</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 8px #000}
+.hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}[data-hud]{position:fixed}
+#hInfo{left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}#hStatus{right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+#mini{right:max(14px,env(safe-area-inset-right));top:150px;pointer-events:auto}#hHelp{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom))}
+#hMenu,#slots,#hAct,#hXp{right:max(14px,env(safe-area-inset-right));pointer-events:auto;justify-content:flex-end}#hMenu{max-width:min(420px,60vw);bottom:calc(190px + env(safe-area-inset-bottom))}#slots{bottom:calc(128px + env(safe-area-inset-bottom))}#hAct{bottom:calc(68px + env(safe-area-inset-bottom))}#hXp{bottom:calc(14px + env(safe-area-inset-bottom));width:280px}
+body.hedit [data-hud]{pointer-events:auto!important;outline:2px dashed #f0c878;cursor:move;touch-action:none}body.hedit #touchpad{display:block}.hhid{display:none!important}
+#title{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 30% 20%,#16302a,transparent 60%),radial-gradient(ellipse at 80% 90%,#2a1a4a,transparent 55%),#050b09}
+.tbox{max-width:620px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}.tlogo{font-size:clamp(28px,8vw,58px);font-weight:800;letter-spacing:.2em;color:#7ff0e0;text-shadow:0 0 24px #2ad0ff;animation:glow 3s ease-in-out infinite alternate}@keyframes glow{from{text-shadow:0 0 10px #2ad0ff}to{text-shadow:0 0 34px #7ff0e0,0 0 60px #2ad0ff}}
+.tsub{opacity:.85;letter-spacing:.2em;font-size:14px}#howto{display:none;text-align:left;font-size:12px;line-height:1.9;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tfoot{opacity:.5;font-size:11px;margin-top:10px}
+#story{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#16302a,#050b09)}.sbox{max-width:580px;padding:24px}.sbox p{opacity:0;animation:fin 1.2s forwards;font-size:17px;line-height:2;margin:10px 0}@keyframes fin{to{opacity:1}}.sbtn{margin-top:28px;display:flex;gap:12px;justify-content:center}.shead{letter-spacing:.3em;color:#7ff0e0;font-size:12px;margin-bottom:10px}
+#bigmap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:auto;text-align:center}#bigCv{width:min(80vw,66vh);height:min(80vw,66vh);border:1px solid #356;touch-action:none;display:block;margin:0 auto}
 .top,.bottom{display:flex;justify-content:space-between;gap:12px}.top{align-items:flex-start}.bottom{align-items:flex-end}
 .brand,.status,.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:12px}
 .brand{padding:10px 14px;font-size:11px;letter-spacing:.12em}.brand strong{display:block;color:var(--cyan);font-size:15px;letter-spacing:.18em}
@@ -21,12 +30,12 @@ button:active{transform:scale(.96);border-color:var(--cyan)}button.act{border-co
 #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-8px);opacity:0;transition:.25s;background:rgba(4,18,16,.9);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:13px;pointer-events:none;white-space:nowrap}#toast.show{opacity:1;transform:translate(-50%,0)}
 #touchpad{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:124px;height:124px;border:1px solid rgba(170,240,230,.25);border-radius:50%;background:rgba(8,30,26,.25);display:none;pointer-events:auto;touch-action:none}
 #stick{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(127,240,224,.28);border:1px solid rgba(127,240,224,.7)}
-@media(pointer:coarse){#touchpad{display:block}.panel{max-width:34vw;font-size:10px;margin-bottom:150px}}
+@media(pointer:coarse){#touchpad{display:block}.panel{max-width:34vw;font-size:10px}#hHelp{bottom:calc(170px + env(safe-area-inset-bottom))}}
 #notes{position:fixed;left:max(14px,env(safe-area-inset-left));top:96px;display:flex;flex-direction:column;gap:4px;pointer-events:none}#notes div{background:rgba(4,18,16,.82);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;animation:nf 3.2s forwards}@keyframes nf{0%{opacity:0;transform:translateX(-8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 #prompt{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(240,200,120,.55);color:var(--gold);padding:8px 14px;border-radius:10px;font-size:13px;display:none;pointer-events:none;white-space:nowrap}
-#inv,#dexp,#abp,#crp,#stp,#shp,#bdp,#trp{position:fixed;right:14px;top:112px;max-width:min(300px,70vw);max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;line-height:1.7;display:none;pointer-events:auto;touch-action:pan-y;backdrop-filter:blur(10px)}
+#inv,#dexp,#abp,#crp,#stp,#shp,#bdp,#trp,#setp{position:fixed;right:14px;top:112px;max-width:min(300px,70vw);max-height:50vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;line-height:1.7;display:none;pointer-events:auto;touch-action:pan-y;backdrop-filter:blur(10px)}
 #dexp,#bdp{right:auto;left:14px;top:150px}.dmg{position:fixed;pointer-events:none;font-weight:700;font-size:18px;text-shadow:0 2px 6px #000;transform:translate(-50%,-50%);animation:rise 1s forwards}@keyframes rise{to{opacity:0;margin-top:-50px}}
-#abp,#crp,#stp,#shp,#trp{right:auto;left:50%;transform:translateX(-50%);top:112px;width:min(390px,92vw);max-height:62vh}#slots{display:flex;gap:8px}
+#abp,#crp,#stp,#shp,#trp,#setp{right:auto;left:50%;transform:translateX(-50%);top:112px;width:min(390px,92vw);max-height:62vh}#slots{display:flex;gap:8px}
 .xp{width:100%;min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:11px}#lvup{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);display:none;background:rgba(6,20,18,.92);border:1px solid rgba(240,200,120,.7);border-radius:14px;padding:16px 24px;text-align:center;pointer-events:auto;line-height:1.9;font-size:14px}
 input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:#eafaf4;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
 #menu{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;background:#0b1a14;overflow:auto;touch-action:pan-y}.mbox{width:min(540px,92vw);display:flex;flex-direction:column;gap:10px;padding:28px 0}.wrow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;line-height:2.1}
@@ -35,18 +44,20 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 </head>
 <body>
 <div id="game"></div><div id="menu"></div>
+<div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
+<div id="story"></div>
 <div class="hud">
-  <div class="top">
-    <div class="brand"><strong>CREATURE PLANET</strong>Prototype 12 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
-    <div class="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
-  </div>
-  <div class="bottom">
-    <div class="panel"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / Q:スキャン / E:採集 / I:素材 / B:図鑑 / 1-4:能力 / P:能力・進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / パッド対応</span></div>
-    <div class="controls"><div class="row"><button id="abBtn">能力</button><button id="dexBtn">図鑑</button><button id="invBtn">素材</button><button id="crBtn">製作</button><button id="stBtn">ステ</button><button id="bdBtn">建築</button></div><div id="slots"></div><div class="row"><button id="gatherBtn" class="act" style="display:none">採集</button><button id="wpBtn">武器</button><button id="viewBtn">視点</button><button id="scanBtn">スキャン</button><button id="jumpBtn">ジャンプ</button><button class="act" id="atkBtn">攻撃</button></div><div class="xp"><span id="xpText"></span><div class="bar"><i id="xpBar" style="width:0;background:linear-gradient(90deg,#f0c878,#ffe9a0)"></i></div></div></div>
-  </div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 13 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
+  <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力・進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
+  <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
+  <div class="row" id="hMenu" data-hud="menu"><button id="abBtn">能力</button><button id="dexBtn">図鑑</button><button id="invBtn">素材</button><button id="crBtn">製作</button><button id="stBtn">ステ</button><button id="bdBtn">建築</button><button id="mapBtn">地図</button><button id="setBtn">設定</button></div>
+  <div id="slots" data-hud="slots"></div>
+  <div class="row" id="hAct" data-hud="act"><button id="gatherBtn" class="act" style="display:none">採集</button><button id="wpBtn">武器</button><button id="viewBtn">視点</button><button id="scanBtn">スキャン</button><button id="jumpBtn">ジャンプ</button><button class="act" id="atkBtn">攻撃</button></div>
+  <div class="xp" id="hXp" data-hud="xp"><span id="xpText"></span><div class="bar"><i id="xpBar" style="width:0;background:linear-gradient(90deg,#f0c878,#ffe9a0)"></i></div></div>
 </div>
-<div id="notes"></div><div id="prompt"></div><div id="inv"></div><div id="dexp"></div><div id="abp"></div><div id="crp"></div><div id="stp"></div><div id="shp"></div><div id="bdp"></div><div id="trp"></div><div id="lvup"></div><div class="cross"></div><div id="toast"></div>
-<div id="touchpad"><div id="stick"></div></div>
+<div id="notes"></div><div id="prompt"></div><div id="inv"></div><div id="dexp"></div><div id="abp"></div><div id="crp"></div><div id="stp"></div><div id="shp"></div><div id="bdp"></div><div id="trp"></div><div id="setp"></div><div id="bigmap" class="panel" style="display:none"><canvas id="bigCv" width="520" height="520"></canvas><div style="margin-top:6px;font-size:11px"><button id="bigClose">閉じる</button> <button id="bigClr">目的地を解除</button><br>地図をタップして目的地を設定(徒歩ルートを表示)</div></div><div id="lvup"></div><div class="cross"></div><div id="toast"></div>
+<div id="touchpad" data-hud="stick"><div id="stick"></div></div>
 <script type="module">
 import * as THREE from 'three';
 /* ---------- セーブ基盤(IndexedDB・オートセーブのみ)とワールド選択 ---------- */
@@ -56,6 +67,18 @@ const dbReq=(mode,f)=>new Promise((ok,ng)=>{if(!DB)return ok(null);const t=DB.tr
 const dbAll=()=>dbReq('readonly',st=>st.getAll()),dbPut=w=>dbReq('readwrite',st=>st.put(w)),dbDel=id=>dbReq('readwrite',st=>st.delete(id));
 const PRESETS={'簡単':{dmg:.6,xp:1.5,res:1.5},'標準':{dmg:1,xp:1,res:1},'難しい':{dmg:1.6,xp:.8,res:.7}};
 let AUTO=null;try{AUTO=sessionStorage.getItem('cpAuto');sessionStorage.removeItem('cpAuto')}catch(e){}
+
+const STORY=[
+{h:'目覚め',t:['……意識が、ゆっくりと戻ってくる。','冷たい土の感触。見知らぬ空。見知らぬ大地。']},
+{h:'喪失',t:['お前は、自分が誰なのかを知らない。','なぜここにいるのか。どこから来たのか。','手元にあるのは、ほとんど空の身体と、微かな予感だけ。']},
+{h:'力',t:['この惑星には、未知の生物たちが息づいている。','倒した生き物の「生命情報」は、お前の身体に流れ込み、新たな能力となる。','そして、獲得した力で、身体そのものを進化させることができる。']},
+{h:'目的',t:['仲間を育てるのではない。','お前自身が、生命を取り込み、進化していく。','──すべての生物の力を宿す、究極の生命体を目指して。']},
+{h:'旅立ち',t:['惑星を巡り、遺跡や記録の断片を辿れば、','お前の過去と、この宇宙の秘密が、少しずつ明らかになるだろう。','準備はいいか。探索を始めよう。']}];
+function showStory(){return new Promise(ok=>{const e=q0('#story');let i=0;e.style.display='flex';
+const draw=()=>{const sc=STORY[i];e.innerHTML=`<div class="sbox"><div class="shead">${i+1} / ${STORY.length}　${sc.h}</div>${sc.t.map((l,k)=>`<p style="animation-delay:${k*1.3}s">${l}</p>`).join('')}<div class="sbtn"><button data-s="skip">スキップ</button><button data-s="next" class="act">${i===STORY.length-1?'探索を始める':'次へ'}</button></div></div>`};
+e.onclick=ev=>{const b=ev.target.closest('button'),a=b?b.dataset.s:'next';if(a==='skip'||(a==='next'&&i===STORY.length-1)){e.style.display='none';ok();return}i++;draw()};draw()})}
+window.showStory=showStory;
+if(!AUTO)await new Promise(ok=>{const t=q0('#title');t.style.display='flex';t.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tStart'){t.style.display='none';ok()}else if(b.id==='tHow'){const h=q0('#howto');h.style.display=h.style.display==='block'?'none':'block'}}});
 const WORLD=await new Promise(ok=>{const m=q0('#menu');m.style.display='flex';let ws=[];
 const opts=sel=>Object.keys(PRESETS).map(k=>`<option ${k===sel?'selected':''}>${k}</option>`).join('');
 const draw=async()=>{ws=((await dbAll())||[]).sort((a,b)=>b.updated-a.updated);if(AUTO){const a=ws.find(x=>x.id===AUTO);AUTO=null;if(a){m.style.display='none';ok(a);return}}
@@ -67,7 +90,7 @@ if(b.dataset.go){const w=ws.find(x=>x.id===b.dataset.go);w.preset=m.querySelecto
 else if(b.dataset.del){if(confirm('このワールドを削除します。元に戻せません。よろしいですか?')){await dbDel(b.dataset.del);draw()}}
 else if(b.id==='wnew'){const w={id:Date.now()+'-'+(Math.random()*1e9|0),name:q0('#wname').value.trim()||'ワールド',preset:q0('#wpre').value,seed:Math.random()*1e6|0,created:Date.now(),updated:Date.now(),d:null};await dbPut(w);m.style.display='none';ok(w)}};
 draw()});
-const WS=PRESETS[WORLD.preset]||PRESETS['標準'];
+const WS={...(PRESETS[WORLD.preset]||PRESETS['標準'])};
 /* ---------- 惑星データ(地形・色・気象・生物・難易度) ---------- */
 const PLANETS={
 eden:{n:'エデン',sd:0,a:1,p1:1,p2:0,p3:0,h:.25,s:.6,l:.27,moss:1,sky:0x9fd3b4,rainc:0x6f8a88,day:1200,wp:[.55,.8],wn:['晴れ','霧','雨'],wt:['空が晴れてきた','霧が立ち込めてきた','雨が降り始めた'],tr:0x5a4636,crown:[0x4fa64a,0x6cbf55,0x3f8f5f],alt:[0xa45fe0,0xc27cf0,0x8a4fd0],pu:.4,cap:[0xff9a3c,0xf2c14e,0xe8704a],rock:[0x6f7d78,0x3d5a8a],nt:95,nm:45,k:1,bn:'棘の巨獣',bc:0x39463a,b1u:'fire',haz:null,hd:0,hab:'森・草原',
@@ -81,6 +104,7 @@ frost:{n:'フロスト',sd:202,a:1.2,p1:3.3,p2:1.9,p3:2.2,h:.58,s:.18,l:.58,moss
  sp:[{n:'フロストシープ',body:0xe8f0ff,acc:0x8fd8ff,eye:0x222222,rare:['霜の角',.08]},{n:'アイスバック',body:0x7aa0c0,acc:0xcff0ff,eye:0xaaf0ff,rare:['氷結の棘',.08]},{n:'スノウファング',body:0xdde8ee,acc:0x4aa0ff,eye:0x4aa0ff,rare:['吹雪の牙',.08]}],
  pool:{'フロストシープ':[['regen',.1],['ice',.08]],'アイスバック':[['ice',.1],['wind',.06]],'スノウファング':[['blink',.06],['thunder',.08]]}}};
 const PLANET=PLANETS[WORLD.planet]?WORLD.planet:'eden',CUR=PLANETS[PLANET],BNAME=CUR.bn;
+if(!WORLD.d)await showStory();
 
 
 /* ---------- 固定シード(毎回同じ地形) ---------- */
@@ -208,7 +232,7 @@ else toast(d<5.8?'対象の方を向いてください':'対象に近づいて�
 const scan=()=>{if(energy<12)return toast('エネルギー不足');energy-=12;hud();toast('スキャン:近くに未知の生物反応')};
 let jumpBuf=0,coyote=0;const jump=()=>{jumpBuf=.15};
 const toggleView=()=>{third=!third;toast(third?'三人称視点':'一人称視点')};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyV')toggleView();if(e.code==='KeyQ')scan();if(e.code==='KeyE')gather();if(e.code==='KeyI')toggleInv();if(e.code==='KeyB')toggleDex();if(e.code==='KeyP')toggleAb();if(e.code==='KeyC')toggleCr();if(e.code==='KeyT')toggleSt();if(e.code==='KeyX')swapWeapon();if(e.code==='KeyG')toggleBuild();if(building&&e.code==='KeyR')bdRot();if(building&&e.code==='KeyZ')bdRm();if(e.code==='Enter')closeLv();const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(di>=0)useAb(di)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyV')toggleView();if(e.code==='KeyQ')scan();if(e.code==='KeyE')gather();if(e.code==='KeyI')toggleInv();if(e.code==='KeyB')toggleDex();if(e.code==='KeyP')toggleAb();if(e.code==='KeyC')toggleCr();if(e.code==='KeyT')toggleSt();if(e.code==='KeyX')swapWeapon();if(e.code==='KeyG')toggleBuild();if(e.code==='KeyM')toggleMini();if(e.code==='KeyK')toggleBig();if(e.code==='KeyO')toggleSet();if(building&&e.code==='KeyR')bdRot();if(building&&e.code==='KeyZ')bdRm();if(e.code==='Enter')closeLv();const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(di>=0)useAb(di)});
 addEventListener('keyup',e=>keys[e.code]=false);
 $('#viewBtn').onclick=toggleView;$('#atkBtn').onclick=attack;$('#scanBtn').onclick=scan;$('#jumpBtn').onclick=jump;
 /* 視点ドラッグ(マウス・タッチ共通) */
@@ -407,7 +431,7 @@ function gainXp(n){n=Math.max(1,Math.round(n*WS.xp));xp+=n;note('経験値 +'+n)
 if(up){recalc();hp=Math.min(maxHp,hp+10);showLv();if(stOpen)renderSt();save()}xpHud();if(invOpen)renderInv()}
 function showLv(){const e=$('#lvup');e.style.display='block';e.innerHTML=`<b style="color:#f0c878;font-size:18px">LEVEL UP!</b><br>Lv.${plv}(+${lvup.n}) / ステータスポイント +${lvup.pts}<br><button class="act" onclick="closeLv()">OK (Enter)</button>`}
 window.closeLv=()=>{lvup.n=0;lvup.pts=0;$('#lvup').style.display='none'};
-function closeC(){abOpen=false;crOpen=false;stOpen=false;shMode='';for(const i of['abp','crp','stp','shp','trp'])$('#'+i).style.display='none'}
+function closeC(){abOpen=false;crOpen=false;stOpen=false;shMode='';setOpen=false;for(const i of['abp','crp','stp','shp','trp','setp'])$('#'+i).style.display='none'}
 /* 戦闘への反映 */
 const defTotal=()=>Object.values(eq.a).reduce((a,i)=>a+(i?i.d.def*q4(i.q):0),0),wAtk=()=>{const w=eq.w[wi];return w?w.d.atk*q4(w.q):25},gj=()=>{const b=eq.a.back;return b?1.1+.04*b.q:1};
 function takeDmg(n){hp-=n*WS.dmg*(100/(100+defTotal()*4))*(1-Math.min(.5,ST.vit*.005))}
@@ -570,7 +594,7 @@ const[ax,az]=aim(),[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z),m=$('#bdMsg');
 if(ghostKey!==bsel){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel}
 ghost.visible=!removing;ghost.position.set(x,r.by!==undefined?r.by:gh(x,z,PP.y+.5),z);ghost.rotation.y=brot?Math.PI/2:0;ghost.traverse(o=>{if(o.isMesh)o.material.color.set(r.ok?0x66ff88:0xff6666)});
 if(m)m.textContent=removing?'撤去: 消したい建材の近くを狙って F':(r.ok?'設置できます':r.msg)}
-function baseTick(dt){npcTick();bossTick();ecoTick(dt);hazTick(dt);for(const p of mach){if(!pieces.some(g=>g.t==='gen'&&Math.hypot(g.x-p.x,g.z-p.z)<25))continue;p.spin.rotation.y+=dt*3;p.tm+=dt;
+function baseTick(dt){npcTick();bossTick();ecoTick(dt);hazTick(dt);uiTick(dt);for(const p of mach){if(!pieces.some(g=>g.t==='gen'&&Math.hypot(g.x-p.x,g.z-p.z)<25))continue;p.spin.rotation.y+=dt*3;p.tm+=dt;
 if(p.tm>=40){p.tm=0;const nm=p.t==='miner'?'青晶石':(p.alt^=1)?'ルミナ草':'エデン材',q=rollQ(),c=1+(Math.random()*2|0),bo2=pieces.find(g=>g.t==='box'&&Math.hypot(g.x-p.x,g.z-p.z)<25);
 if(bo2){(bsto[nm]=bsto[nm]||[0,0,0,0,0])[q-1]+=c;note(`[自動] ${nm} ★${q} ×${c} を保管箱へ`)}else if(p.buf.length<20)p.buf.push([nm,q,c])}}}
 function renderBd(){$('#bdp').innerHTML=`<b>建築モード</b> (F/攻撃ボタン: ${removing?'撤去':'設置'})<br>`+Object.keys(BP).map(k=>{const d=BP[k],lock=d.tech&&!techDone[d.tech];return `<button style="${bs}${bsel===k&&!removing?';border-color:#f0c878':''}" ${lock?'disabled':''} onclick="bdSel('${k}')">${d.n}${lock?'🔒':''}</button>`}).join(' ')
@@ -657,9 +681,75 @@ if(!rareA&&Math.random()<.015){const[x,z]=spot2(25);rareA=makeAnimal(RARE,x,z);r
 /* 環境ダメージ: 防具の防御力に応じた耐性で軽減(集落・宇宙船・洞窟では無効) */
 let hazT=0;function hazTick(dt){if(!CUR.haz||inShip||inCave||Math.hypot(PP.x-SX,PP.z-SZ)<16)return;const el=Math.sin((tod-.25)*6.2832),base=CUR.haz==='heat'?(el>0?CUR.hd:0):CUR.hd*(el<0?1.4:.7),d=base-defTotal()*.3;
 if(d>0){hp-=d*dt;hurt=Math.max(hurt,1);hazT-=dt;if(hazT<=0){hazT=20;toast(CUR.haz==='heat'?'高温でダメージを受けている(防具の防御力で軽減できる)':'極寒でダメージを受けている(防具の防御力で軽減できる)')}}}
+/* ---------- HUDカスタマイズ・ミニマップ・全体地図・設定 ---------- */
+const HUD={info:'#hInfo',status:'#hStatus',help:'#hHelp',menu:'#hMenu',slots:'#slots',act:'#hAct',xp:'#hXp',mini:'#mini',stick:'#touchpad'};
+const HN={info:'タイトル・時刻',status:'HP・エネルギー・所持金',help:'目的・操作ヒント',menu:'メニューボタン',slots:'能力スロット',act:'操作ボタン',xp:'レベル・経験値',mini:'ミニマップ',stick:'移動スティック'};
+let hs={},hudEdit=false,miniOn=false,bigOn=false,setOpen=false,dest=null,routePts=[],caveSeen=false,uiT=0,routeT=0,lastRoute=[0,0],lastRx=-999,lastRz=-999;
+try{hs=JSON.parse(localStorage.getItem('cp-hud')||'{}')}catch(e){hs={}}
+const hsave=()=>{try{localStorage.setItem('cp-hud',JSON.stringify(hs))}catch(e){}};
+function happly(id){const el=$(HUD[id]),c=hs[id]||{};el.classList.toggle('hhid',c.v===false);
+if(c.x!==undefined){el.style.right='auto';el.style.bottom='auto';el.style.left=clamp(c.x*innerWidth,0,innerWidth-40)+'px';el.style.top=clamp(c.y*innerHeight,0,innerHeight-30)+'px'}
+el.style.transformOrigin='top left';el.style.transform=c.s&&c.s!==1?`scale(${c.s})`:''}
+function mat(id){const el=$(HUD[id]);hs[id]=hs[id]||{};if(hs[id].x===undefined){const r=el.getBoundingClientRect();if(r.width>0){hs[id].x=r.left/innerWidth;hs[id].y=r.top/innerHeight}else{hs[id].x=.8;hs[id].y=.25}}}
+window.hudVis=id=>{hs[id]=hs[id]||{};hs[id].v=hs[id].v===false?true:false;happly(id);hsave();renderSet()};
+window.hudSc=(id,d)=>{mat(id);hs[id].s=clamp(Math.round(((hs[id].s||1)+d)*10)/10,.5,2);happly(id);hsave();renderSet()};
+window.hudReset=()=>{hs={};for(const id in HUD){const el=$(HUD[id]);for(const k of['left','top','right','bottom','transform','transformOrigin'])el.style[k]='';el.classList.remove('hhid')}hsave();renderSet();toast('HUDを標準レイアウトに戻した')};
+window.hudEditTg=()=>{hudEdit=!hudEdit;document.body.classList.toggle('hedit',hudEdit);if(hudEdit&&!miniOn)toggleMini();toast(hudEdit?'編集モード: HUDをドラッグして移動(設定画面で終了)':'編集モードを終了');renderSet()};
+window.setPreset=v=>{Object.assign(WS,PRESETS[v]);WORLD.preset=v;save(true);toast('難易度を「'+v+'」に変更(進行データはそのまま)')};
+window.toTitle=async()=>{await save(true);location.reload()};
+let drag=null;
+document.addEventListener('pointerdown',e=>{if(!hudEdit)return;const el=e.target.closest('[data-hud]');if(!el)return;e.stopPropagation();e.preventDefault();const id=el.dataset.hud;mat(id);const r=el.getBoundingClientRect();drag={id,dx:e.clientX-r.left,dy:e.clientY-r.top}},true);
+document.addEventListener('pointermove',e=>{if(!drag)return;hs[drag.id].x=(e.clientX-drag.dx)/innerWidth;hs[drag.id].y=(e.clientY-drag.dy)/innerHeight;happly(drag.id)});
+document.addEventListener('pointerup',()=>{if(drag){hsave();drag=null}});
+for(const id in HUD)happly(id);addEventListener('resize',()=>{for(const id in HUD)happly(id)});
+function renderSet(){const B=(t,f)=>`<button style="${bs}" onclick="${f}">${t}</button>`;let h='<b>設定</b><hr style="border-color:#355"><b>HUD(全惑星共通・この端末に保存)</b>';
+for(const id in HUD){const c=hs[id]||{};h+=`<div style="margin-top:4px">${HN[id]}<br>${B(c.v===false?'非表示':'表示中',`hudVis('${id}')`)}${B('−',`hudSc('${id}',-.1)`)} ${Math.round((c.s||1)*100)}% ${B('＋',`hudSc('${id}',.1)`)}</div>`}
+h+=`<div style="margin-top:8px">${B(hudEdit?'配置編集モード: ON':'配置編集モード: OFF','hudEditTg()')} ${B('標準レイアウトに戻す','hudReset()')}</div><hr style="border-color:#355"><b>ゲーム</b><div style="margin-top:4px">難易度 <select onchange="setPreset(this.value)">${Object.keys(PRESETS).map(k=>`<option ${k===WORLD.preset?'selected':''}>${k}</option>`).join('')}</select></div>`
++`<div style="margin-top:6px">${B('ミニマップ表示切替','toggleMini()')} ${B('全体地図','toggleBig()')}</div><div style="margin-top:6px">${B('ストーリーをもう一度見る','showStory()')} ${B('タイトルへ戻る','toTitle()')}</div>`;$('#setp').innerHTML=h}
+function toggleSet(){const w=!setOpen;closeC();setOpen=w;$('#setp').style.display=w?'block':'none';if(w)renderSet()}
+/* マップ: 探索した場所だけ永続的に表示(未探索は暗いまま)。north=上 */
+const expCv=document.createElement('canvas');expCv.width=expCv.height=115;const ectx=expCv.getContext('2d');
+function reveal(){if(inShip||inCave||Math.hypot(PP.x-lastRx,PP.z-lastRz)<3)return;lastRx=PP.x;lastRz=PP.z;ectx.save();ectx.beginPath();ectx.arc((PP.x+115)/2,(PP.z+115)/2,9,0,6.283);ectx.clip();ectx.drawImage(mapBase,0,0);ectx.restore()}
+function drawMapTo(cv,cx,cz,span){const c=cv.getContext('2d'),W=cv.width,sc=W/span;c.imageSmoothingEnabled=false;c.fillStyle='#07110e';c.fillRect(0,0,W,W);
+c.drawImage(expCv,(cx-span/2+115)/2,(cz-span/2+115)/2,span/2,span/2,0,0,W,W);
+const ed=ectx.getImageData(0,0,115,115).data,seen=(x,z)=>(ed[(Math.floor((z+115)/2)*115+Math.floor((x+115)/2))*4+3]||0)>0,P=(x,z)=>[(x-cx)*sc+W/2,(z-cz)*sc+W/2],hx=v=>'#'+v.toString(16).padStart(6,'0');
+for(const a of animals){if(a.sp.boss||a.cave||!dex[a.sp.n])continue;const[x,y]=P(a.home[0],a.home[1]);c.fillStyle=hx(a.sp.body);c.globalAlpha=.16;c.beginPath();c.arc(x,y,10*sc,0,6.283);c.fill()}c.globalAlpha=1;
+for(const n of nodes){if(n.bio||n.x>1500||!n.alive||!seen(n.x,n.z))continue;const[x,y]=P(n.x,n.z);c.fillStyle=({'青晶石':'#4aa0ff','ルミナ草':'#b8ff6a','エデン材':'#c08a5a'})[n.T.name]||'#fff';c.fillRect(x-1.5,y-1.5,3,3)}
+for(const p of pieces){const[x,y]=P(p.x,p.z),sz=p.st?(p.t==='floor'||p.t==='roof'?4*sc:2):5;c.fillStyle=p.st?'#8a8f86':({box:'#d9822b',gen:'#2aff8a',bench:'#ffb04a'})[p.t]||'#2ad0ff';c.fillRect(x-sz/2,y-sz/2,sz,sz)}
+c.font=`${Math.max(9,W/22)}px sans-serif`;let[x,y]=P(SX,SZ);c.fillStyle='#ffd24a';c.fillRect(x-5,y-5,10,10);c.fillStyle='#000';c.fillText('集',x-4,y+4);
+[x,y]=P(shipPos.x,shipPos.z);c.fillStyle='#7ff0e0';c.fillRect(x-4,y-4,8,8);
+if(caveSeen||seen(CE[0],CE[1])){[x,y]=P(CE[0],CE[1]);c.fillStyle='#b080ff';c.beginPath();c.arc(x,y,5,0,6.283);c.fill();c.fillStyle='#fff';c.fillText('洞',x-4,y+4)}
+if(dest&&routePts.length>1){c.strokeStyle='#ff6a6a';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();routePts.forEach(([a,b],i)=>{const[px,py]=P(a,b);i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();c.setLineDash([]);c.lineWidth=1}
+if(dest){[x,y]=P(dest.x,dest.z);c.fillStyle='#ff4a4a';c.beginPath();c.moveTo(x,y-8);c.lineTo(x+6,y);c.lineTo(x,y+8);c.lineTo(x-6,y);c.fill()}
+if(!inShip&&!inCave){[x,y]=P(PP.x,PP.z);c.save();c.translate(x,y);c.rotate(-yaw);c.fillStyle='#fff';c.strokeStyle='#000';c.beginPath();c.moveTo(0,-7);c.lineTo(5,6);c.lineTo(0,3);c.lineTo(-5,6);c.closePath();c.fill();c.stroke();c.restore()}
+c.fillStyle='#fff';c.fillText('N',W/2-4,12);c.fillText('S',W/2-4,W-4);c.fillText('E',W-12,W/2+4);c.fillText('W',3,W/2+4)}
+function drawMini(){const cv=$('#miniCv');if(inShip||inCave){const c=cv.getContext('2d');c.fillStyle='#07110e';c.fillRect(0,0,150,150);c.fillStyle='#7ff0e0';c.font='13px sans-serif';c.fillText(inShip?'宇宙船内':'洞窟内',44,78);$('#miniTxt').textContent='';return}
+drawMapTo(cv,PP.x,PP.z,90);$('#miniTxt').innerHTML=dest?`目的地 ${Math.round(Math.hypot(dest.x-PP.x,dest.z-PP.z))}m <span id="arr" style="display:inline-block">▲</span>`:'北が上';
+if(dest)$('#arr').style.transform=`rotate(${Math.atan2(dest.x-PP.x,-(dest.z-PP.z))+yaw}rad)`}
+function toggleMini(){miniOn=!miniOn;$('#mini').style.display=miniOn?'block':'none';if(miniOn)drawMini()}
+function toggleBig(){bigOn=!bigOn;$('#bigmap').style.display=bigOn?'block':'none';if(bigOn)drawMapTo($('#bigCv'),0,0,240)}
+/* 徒歩ルート検索(障害物を避けるA*。危険情報は表示しない) */
+function route(sx,sz,gx,gz){const N=115,I=(x,z)=>clamp(Math.floor((z+115)/2),0,N-1)*N+clamp(Math.floor((x+115)/2),0,N-1),bl=new Uint8Array(N*N);
+for(const c of cols){if(Math.abs(c[0])>114||Math.abs(c[1])>114)continue;const r=c[2]+.5;for(let zz=Math.floor((c[1]-r+115)/2);zz<=Math.floor((c[1]+r+115)/2);zz++)for(let xx=Math.floor((c[0]-r+115)/2);xx<=Math.floor((c[0]+r+115)/2);xx++)if(xx>=0&&xx<N&&zz>=0&&zz<N)bl[zz*N+xx]=1}
+const s0=I(sx,sz);let g0=I(gx,gz);bl[s0]=0;
+if(bl[g0]){let best=g0,bd=1e9;for(let i=0;i<N*N;i++)if(!bl[i]){const d=Math.hypot(i%N-g0%N,Math.floor(i/N)-Math.floor(g0/N));if(d<bd){bd=d;best=i}}g0=best}
+const g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),cl=new Uint8Array(N*N),open=[s0],h=i=>Math.hypot(i%N-g0%N,Math.floor(i/N)-Math.floor(g0/N));g[s0]=0;
+for(let it=0;open.length&&it<30000;it++){let bi=0,bf=1e9;for(let k=0;k<open.length;k++){const f=g[open[k]]+h(open[k]);if(f<bf){bf=f;bi=k}}
+const cur=open.splice(bi,1)[0];if(cur===g0)break;cl[cur]=1;const cx=cur%N,cz=Math.floor(cur/N);
+for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=N||z>=N)continue;const ni=z*N+x;if(bl[ni]||cl[ni])continue;if(dx&&dz&&(bl[cz*N+x]||bl[z*N+cx]))continue;
+const ng=g[cur]+(dx&&dz?1.414:1);if(ng<g[ni]){g[ni]=ng;from[ni]=cur;if(!open.includes(ni))open.push(ni)}}}
+const out=[];for(let i=g0;i>=0&&out.length<400;i=from[i])out.push([(i%N)*2-114,Math.floor(i/N)*2-114]);return out.reverse()}
+function setDest(x,z){dest={x,z};routeT=0;lastRoute=[-999,-999];routePts=[];toast('目的地を設定した');save()}
+function uiTick(dt){reveal();uiT+=dt;routeT-=dt;
+if(dest&&!inShip&&!inCave){if(Math.hypot(dest.x-PP.x,dest.z-PP.z)<4){dest=null;routePts=[]}else if(routeT<=0&&(Math.hypot(PP.x-lastRoute[0],PP.z-lastRoute[1])>12||!routePts.length)){routeT=6;lastRoute=[PP.x,PP.z];routePts=route(PP.x,PP.z,dest.x,dest.z)}}
+if(!caveSeen&&!inCave&&!inShip&&Math.hypot(PP.x-CE[0],PP.z-CE[1])<35){caveSeen=true;note('洞窟を発見した(地図に表示)')}
+if(uiT>.25){uiT=0;if(miniOn)drawMini();if(bigOn)drawMapTo($('#bigCv'),0,0,240)}}
+const bindB=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
+bindB('#mapBtn',toggleMini);bindB('#setBtn',toggleSet);bindB('#mapBig',toggleBig);bindB('#bigClose',toggleBig);bindB('#bigClr',()=>{dest=null;routePts=[];toast('目的地を解除した')});
+$('#bigCv').addEventListener('pointerdown',e=>{const r=$('#bigCv').getBoundingClientRect();setDest(((e.clientX-r.left)/r.width-.5)*240,((e.clientY-r.top)/r.height-.5)*240)});
 /* ---------- オートセーブ(一定間隔・重要イベント・終了時) ---------- */
 function snapshot(){const P=player.position,sp=flying?flight.to:shipPos,prev=(WORLD.d&&WORLD.d.planets)||{};
-const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,
+const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,explored:expCv.toDataURL(),dest,caveSeen,
 pos:inShip?[shipPos.x+4.5,shipPos.z]:inCave?[CE[0],CE[1]+4]:[P.x,P.z],yaw};
 return{v:2,plv,xp,alloc:{...alloc},money,Tt,tod,hp,energy,inv,sto,gear:gear.map(g=>({id:g.id,q:g.q})),eqw:eq.w.map(g=>g?gear.indexOf(g):-1),eqa:Object.fromEntries(Object.entries(eq.a).map(([k,g])=>[k,g?gear.indexOf(g):-1])),wi,
 owned,slots:[...slots],evoDone,techDone,dex,bossDone,planets:{...prev,[PLANET]:pl}}}
@@ -675,7 +765,7 @@ Object.assign(owned,d.owned);d.slots.forEach((x,i)=>slots[i]=x);
 for(const id in d.evoDone){evoDone[id]=1;EV.find(e=>e.id===id).ap(evo);evoVis(id)}
 Object.assign(techDone,d.techDone);Object.assign(dex,d.dex);Object.assign(bossDone,d.bossDone||{});if(d.bossFirst)bossDone['棘の巨獣']=1;
 const pd=d.v===2?(d.planets||{})[PLANET]:(PLANET==='eden'?d:null);
-if(pd){for(const k in pd.bsto)bsto[k]=pd.bsto[k];bossRs=pd.bossRs||0;
+if(pd){for(const k in pd.bsto)bsto[k]=pd.bsto[k];bossRs=pd.bossRs||0;dest=pd.dest||null;routeT=0;caveSeen=!!pd.caveSeen;if(pd.explored&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>ectx.drawImage(im,0,0);im.src=pd.explored}
 shipPos.set(pd.shipPos[0],H(pd.shipPos[0],pd.shipPos[1]),pd.shipPos[1]);shipG.position.copy(shipPos);shipCol[0]=shipPos.x;shipCol[1]=shipPos.z;
 for(const p of pd.pieces){brot=p.rot;addPiece(p.t,p.x,p.z,p.rot,p.by)}brot=0;
 const nn=nodes.filter(n=>!n.bio);pd.nodes.forEach((a,i)=>{const n=nn[i];if(!n)return;n.alive=!!a[0];n.q=a[1];n.rs=a[2];n.m.visible=n.alive});
