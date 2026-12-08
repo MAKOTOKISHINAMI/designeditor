@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 15</title>
+<title>CREATURE PLANET — Prototype 16</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -48,7 +48,7 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 <div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
 <div id="story"></div>
 <div class="hud">
-  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 15 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 16 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
   <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
   <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力 / N:進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
   <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
@@ -411,7 +411,7 @@ for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=f.t/.4;f.o.scale
 const have=n=>(inv[n]||[]).reduce((a,b)=>a+b,0);
 function take(n,c){const q=inv[n];for(let i=0;i<5&&c>0;i++){const t=Math.min(q[i],c);q[i]-=t;c-=t}}
 const EVB={jump:1,speed:1,melee:1,regen:1,abil:1,dr:0,hp:1,hr:1,ls:0,xpm:1,sell:1,gat:1,env:0,en:1,glide:0,fly:0,flyv:5};
-const LINES=[
+const LINES0=[
 {id:'devil',n:'悪魔',tag:'攻撃特化・吸血',fin:'魔王 — 巨大な角と翼、赤い眼。攻撃と吸血に優れる',st:[
 {n:'魔角',part:'頭部',look:'頭に黒赤の角が生える',lv:3,cost:[['鋭い牙',2],['肉塊',2]],ap:e=>{e.melee*=1.2;e.regen*=.95}},
 {n:'闇の爪',part:'腕',look:'両手に鋭い黒爪',lv:8,cost:[['闇の爪',2],['鋭い牙',2]],ap:e=>{e.melee*=1.25;e.speed*=1.05}},
@@ -448,9 +448,31 @@ const LINES=[
 {n:'光る紋様の皮膚',part:'胴体',look:'薄緑の皮膚に光る模様',lv:15,cost:[['ルミナ草',10],['星核結晶',1]],ap:e=>{e.hr*=1.2;e.env+=2;e.abil*=1.1}},
 {n:'念動の腕',part:'腕',look:'長く伸びた腕と周囲に浮かぶ光球',lv:25,cost:[['星核結晶',2],['深層晶石',4]],ap:e=>{e.abil*=1.3;e.regen*=1.3;e.melee*=.85}},
 {n:'超越体',part:'全身',look:'巨大な頭と第三の眼、まばゆい光(長押しで浮遊)',lv:40,cost:[['星核結晶',4],['深層晶石',8],['紫核',1],['氷牙',1]],ap:e=>{e.abil*=1.6;e.regen*=1.8;e.en*=1.5;e.glide=1;e.jump*=1.2;e.melee*=.8}}]}];
-const EV=LINES.flatMap(l=>l.st.map((st,i)=>({...st,line:l.id,stage:i+1,id:l.id+(i+1)})));
+const BRM={devil:['覇道','近接・吸血','魔導','能力・エネルギー','大魔導 — 魔法陣と王冠をまとい、能力が桁違い'],angel:['癒し','回復・飛行','戦い','近接・防御','熾天使 — 光の剣と白銀の鎧で戦う聖騎士'],robot:['重装','防御・ホバー','砲撃','能力・エネルギー','オーバーロード — 肩の砲と炉心で能力を撃ち放つ'],
+human:['知恵','経験値・採集・取引','武','近接・防御','英雄 — 鍛え抜かれた体と鎧、マントをまとう戦士'],animal:['疾風','速度・再生','剛力','体力・近接','獣王 — 山のような巨体と角、圧倒的な体力'],alien:['超越','念動・能力','異形','近接・再生','異形の捕食者 — 触手と棘で獲物を喰らう']};
+const BST={
+devil:[{n:'魔導の刻印',part:'胴体',look:'体に紫の魔法陣が浮かぶ',lv:15,cost:[['闇の爪',3],['ルミナ草',6],['青晶石',4]],ap:e=>{e.abil*=1.3;e.en*=1.15;e.melee*=.95}},
+{n:'魔眼の王冠',part:'頭部',look:'角が王冠のように連なり、眼が妖しく光る',lv:25,cost:[['紫核',1],['闇の爪',2],['星核結晶',1]],ap:e=>{e.abil*=1.25;e.regen*=1.3;e.hr*=.9}},
+{n:'大魔導',part:'全身',look:'宙に浮かぶ魔法陣と紫の炎をまとう(長押しで滑空)',lv:40,cost:[['紫核',2],['星核結晶',3],['深層晶石',4],['毒腺',1]],ap:e=>{e.abil*=1.8;e.en*=1.4;e.regen*=1.5;e.ls+=.1;e.melee*=.9;e.glide=1}}],
+angel:[{n:'光の剣',part:'腕',look:'手に光の剣を携える',lv:15,cost:[['白毛皮',4],['青晶石',4],['螺旋角',1]],ap:e=>{e.melee*=1.3;e.dr+=.05;e.speed*=.97}},
+{n:'白銀の鎧',part:'胴体',look:'白銀の鎧と大きな肩当て',lv:25,cost:[['外骨格片',3],['螺旋角',2],['青晶石',6]],ap:e=>{e.dr+=.15;e.hp*=1.15;e.melee*=1.1;e.speed*=.95}},
+{n:'熾天使',part:'全身',look:'重なる大翼と光輪、燃える光の剣(長押しで飛行)',lv:40,cost:[['星核結晶',3],['螺旋角',3],['外骨格片',4],['氷牙',1]],ap:e=>{e.melee*=1.5;e.dr+=.12;e.hp*=1.2;e.speed*=1.1;e.fly=1;e.flyv=5.5;e.ls+=.08;e.hr*=1.2}}],
+robot:[{n:'肩キャノン',part:'肩',look:'両肩に大型の砲身',lv:15,cost:[['外骨格片',2],['青晶石',6],['深層晶石',2]],ap:e=>{e.abil*=1.25;e.en*=1.15;e.speed*=.95}},
+{n:'エネルギーコア',part:'胴体',look:'胸に脈動する青い炉心',lv:25,cost:[['深層晶石',5],['星核結晶',1],['青晶石',6]],ap:e=>{e.en*=1.35;e.regen*=1.4;e.hr*=.9}},
+{n:'オーバーロード',part:'全身',look:'全身から青い光が溢れる砲撃機(長押しで滑空)',lv:40,cost:[['深層晶石',8],['星核結晶',3],['外骨格片',4],['雷牙',1]],ap:e=>{e.abil*=1.7;e.en*=1.6;e.regen*=1.6;e.dr+=.08;e.speed*=.9;e.glide=1;e.melee*=.9}}],
+human:[{n:'鍛えた体',part:'胴体',look:'引き締まった筋肉と簡素な鎧',lv:15,cost:[['肉塊',10],['白毛皮',4],['青晶石',3]],ap:e=>{e.melee*=1.2;e.hp*=1.15;e.dr+=.05}},
+{n:'戦士の装備',part:'胴体・腕',look:'金属の胸当てと篭手',lv:25,cost:[['外骨格片',3],['青晶石',8],['鋭い牙',3]],ap:e=>{e.dr+=.12;e.melee*=1.15;e.speed*=.97}},
+{n:'英雄',part:'全身',look:'素顔にマント、堂々とした戦士の姿',lv:40,cost:[['星核結晶',2],['巨獣の肉',4],['外骨格片',4],['深層晶石',4]],ap:e=>{e.melee*=1.35;e.dr+=.15;e.hp*=1.3;e.speed*=1.1;e.ls+=.06;e.hr*=1.2}}],
+animal:[{n:'剛毛と筋肉',part:'胴体',look:'分厚い剛毛と盛り上がる筋肉',lv:15,cost:[['白毛皮',6],['肉塊',10],['巨大な牙',1]],ap:e=>{e.hp*=1.25;e.dr+=.1;e.melee*=1.15;e.speed*=.95}},
+{n:'獣の角',part:'頭部',look:'太く巻いた角と鋭い牙',lv:25,cost:[['巨大な牙',2],['螺旋角',1],['闇の爪',2]],ap:e=>{e.melee*=1.25;e.hp*=1.15}},
+{n:'獣王',part:'全身',look:'山のような巨体と角、たてがみ',lv:40,cost:[['巨大な牙',4],['巨獣の肉',5],['螺旋角',2],['星核結晶',2]],ap:e=>{e.melee*=1.5;e.hp*=1.5;e.dr+=.15;e.speed*=.95;e.hr*=1.3}}],
+alien:[{n:'触手の腕',part:'腕',look:'背中から伸びる複数の触手',lv:15,cost:[['肉塊',8],['ルミナ草',6],['鋭い牙',3]],ap:e=>{e.melee*=1.2;e.speed*=1.1;e.ls+=.05;e.abil*=.9}},
+{n:'変異体',part:'胴体',look:'棘に覆われた暗緑色の皮膚',lv:25,cost:[['星核結晶',1],['巨獣の肉',3],['外骨格片',3]],ap:e=>{e.hp*=1.25;e.hr*=1.5;e.env+=2;e.dr+=.05}},
+{n:'異形の捕食者',part:'全身',look:'無数の触手と棘、赤い複眼',lv:40,cost:[['星核結晶',3],['紫核',1],['巨獣の肉',5],['闇の爪',3]],ap:e=>{e.melee*=1.5;e.hr*=2;e.ls+=.12;e.hp*=1.3;e.abil*=.9;e.speed*=1.1}}]};
+const LINES=LINES0.map(l=>({id:l.id,n:l.n,tag:l.tag,st:l.st.slice(0,2),br:[{id:'a',n:BRM[l.id][0],tag:BRM[l.id][1],fin:l.fin,st:l.st.slice(2)},{id:'b',n:BRM[l.id][2],tag:BRM[l.id][3],fin:BRM[l.id][4],st:BST[l.id]}]}));
+const EV=LINES.flatMap(l=>[...l.st.map((st,i)=>({...st,line:l.id,stage:i+1,br:null,id:l.id+(i+1)})),...l.br.flatMap(b=>b.st.map((st,i)=>({...st,line:l.id,stage:i+3,br:b.id,id:l.id+(i+3)+b.id})))]);
 const LEG={wing:'angel1',boost:'robot1',horn:'devil1',orb:'alien1'};
-function evoOrder(d){const ids=Object.keys(d||{}).map(k=>LEG[k]||k).filter(k=>EV.some(e=>e.id===k)).sort((a,b)=>EV.findIndex(e=>e.id===a)-EV.findIndex(e=>e.id===b));const ln=ids.length?ids[0].replace(/\d/,''):null;return ids.filter(k=>k.startsWith(ln))}
+function evoOrder(d){let ids=Object.keys(d||{}).map(k=>LEG[k]||(/^[a-z]+[345]$/.test(k)?k+'a':k)).filter(k=>EV.some(e=>e.id===k)).sort((a,b)=>EV.findIndex(e=>e.id===a)-EV.findIndex(e=>e.id===b));if(!ids.length)return[];const E=k=>EV.find(e=>e.id===k),ln=E(ids[0]).line;ids=ids.filter(k=>E(k).line===ln);const bb=ids.map(k=>E(k).br).find(x=>x);return ids.filter(k=>!E(k).br||E(k).br===bb)}
 const EVN={melee:'近接ダメージ',jump:'ジャンプ力',speed:'移動速度',regen:'エネルギー回復',abil:'能力威力',dr:'被ダメージ軽減',hp:'最大HP',hr:'HP回復',ls:'吸血',xpm:'獲得経験値',sell:'売却額',gat:'採集量',env:'環境耐性',en:'最大エネルギー'};
 function fxText(ap){const b={...EVB},a={...EVB};ap(a);const out=[];for(const k in EVN){const x=a[k]-b[k],r=b[k]?a[k]/b[k]-1:0,v=(k==='dr'||k==='ls')?x:(k==='env'?x:r);if(Math.abs(v)<1e-6)continue;const t=k==='env'?(v>0?'+':'')+v.toFixed(1):(v>0?'+':'')+Math.round(v*100)+'%';out.push(`<span style="color:${v>0?'#8affb0':'#ff9a8a'}">${EVN[k]} ${t}</span>`)}
 if(a.glide)out.push('<span style="color:#8affb0">滑空(ジャンプ長押し)</span>');if(a.fly)out.push('<span style="color:#8affb0">飛行(ジャンプ長押し・エネルギー消費)</span>');return out.join(' / ')}
@@ -472,29 +494,53 @@ const auraV=c=>{const l=new THREE.PointLight(c,10,6,2);l.position.set(0,.5,0);to
 const tint=c=>suit.color.setHex(c),pScale=sc=>player.scale.setScalar(.92*sc);
 const beltV=c=>add(hips,new THREE.BoxGeometry(.5,.1,.32),evM(c),0,.1,0);
 const VIS={
-devil1:()=>hornsV(0x7a1a1a,.35,.3),devil2:()=>clawsV(0x1a0505,.25),devil3:()=>wingsV(0x3a0a14,1.1,'bat'),devil4:()=>{eyesV(0xff2a2a,3,.05);tint(0x7a3030)},devil5:()=>{hornsV(0xaa2222,.7,.5);wingsV(0x5a0a1a,1.8,'bat');auraV(0xff3a1a);tint(0x4a1818);pScale(1.08)},
-angel1:()=>wingsV(0xffffff,.9,'feather'),angel2:()=>haloV(0xfff0a0,.2),angel3:()=>{armorV(0xfff4d0);tint(0xfff8f0)},angel4:()=>wingsV(0xffffff,1.6,'feather'),angel5:()=>{wingsV(0xfffbe8,2.3,'feather');haloV(0xffe070,.3);auraV(0xfff0b0);pScale(1.08)},
-robot1:()=>{for(const sd of[-1,1])add(torso,new THREE.CylinderGeometry(.06,.09,.55,8),evM(0x2ad0ff,.8),sd*.15,.42,-.46)},robot2:()=>{eyesV(0x2affff,1,.1)},robot3:()=>{armorV(0x7a8a96);tint(0x9aa6b0)},robot4:()=>{for(const a of[aL,aR])a.sh.scale.set(1.35,1.15,1.35);clawsV(0x445566,.12)},robot5:()=>{wingsV(0x7a8a96,1.3,'mech');auraV(0x2ad0ff);tint(0x8a98a6);suit.metalness=.85;pScale(1.06)},
-human1:()=>beltV(0x6a4a2a),human2:()=>{for(const l of[lL,lR])add(l.kn,new THREE.CylinderGeometry(.1,.11,.2,8),evM(0x4a3a2a),0,-.38,0)},human3:()=>add(headG,new THREE.TorusGeometry(.17,.015,6,20),evM(0x222222),0,.04,.12),human4:()=>{beltV(0x8a6a3a);add(torso,new THREE.BoxGeometry(.4,.5,.15),evM(0x6a5a3a),0,.4,-.2)},
-human5:()=>{helmM.material=std({color:0xe0b894,roughness:.6});visorM.visible=false;add(headG,new THREE.SphereGeometry(.23,12,8),evM(0x3a2a20),0,.07,-.03).scale.set(1,.7,1);for(const sd of[-1,1])add(headG,new THREE.SphereGeometry(.025,6,6),evM(0x111111),sd*.07,.02,.2);tint(0x4a6a9a);auraV(0xffe9a0)},
-animal1:()=>clawsV(0xe8e0c8,.2),animal2:()=>tailV(0xc8a070,1),animal3:()=>{earsV(0xc8a070,1);tint(0xc8a070)},animal4:()=>{eyesV(0xffd24a,2,.06);earsV(0xb88a50,1.4)},animal5:()=>{maneV(0xb88a50);tailV(0xb88a50,1.8);auraV(0xffd070);pScale(1.18);tint(0xb88a50)},
-alien1:()=>{for(const sd of[-1,1])add(torso,new THREE.SphereGeometry(.09,10,8),evM(0x8a3cff,1.5),sd*.4,.82,.03)},alien2:()=>eyesV(0x9aff4a,2,.12),alien3:()=>{tint(0x9ad0a0);for(let i=0;i<3;i++)add(torso,new THREE.BoxGeometry(.4,.02,.02),evM(0x9aff9a,1.5),0,.3+i*.12,.2)},
-alien4:()=>{for(const a of[aL,aR]){a.sh.scale.set(1,1.35,1);add(a.el,new THREE.SphereGeometry(.07,8,6),evM(0x9aff9a,1.5),0,-.7,.1)}},alien5:()=>{headG.scale.set(1.3,1.5,1.3);add(headG,new THREE.SphereGeometry(.045,8,6),evM(0xff9aff,1.8),0,.14,.2);auraV(0x8affc8);tint(0x7ab89a);pScale(1.05)}};
+devil1:()=>hornsV(0x7a1a1a,.35,.3),devil2:()=>clawsV(0x1a0505,.25),devil3a:()=>wingsV(0x3a0a14,1.1,'bat'),devil4a:()=>{eyesV(0xff2a2a,3,.05);tint(0x7a3030)},devil5a:()=>{hornsV(0xaa2222,.7,.5);wingsV(0x5a0a1a,1.8,'bat');auraV(0xff3a1a);tint(0x4a1818);pScale(1.08)},
+angel1:()=>wingsV(0xffffff,.9,'feather'),angel2:()=>haloV(0xfff0a0,.2),angel3a:()=>{armorV(0xfff4d0);tint(0xfff8f0)},angel4a:()=>wingsV(0xffffff,1.6,'feather'),angel5a:()=>{wingsV(0xfffbe8,2.3,'feather');haloV(0xffe070,.3);auraV(0xfff0b0);pScale(1.08)},
+robot1:()=>{for(const sd of[-1,1])add(torso,new THREE.CylinderGeometry(.06,.09,.55,8),evM(0x2ad0ff,.8),sd*.15,.42,-.46)},robot2:()=>{eyesV(0x2affff,1,.1)},robot3a:()=>{armorV(0x7a8a96);tint(0x9aa6b0)},robot4a:()=>{for(const a of[aL,aR])a.sh.scale.set(1.35,1.15,1.35);clawsV(0x445566,.12)},robot5a:()=>{wingsV(0x7a8a96,1.3,'mech');auraV(0x2ad0ff);tint(0x8a98a6);suit.metalness=.85;pScale(1.06)},
+human1:()=>beltV(0x6a4a2a),human2:()=>{for(const l of[lL,lR])add(l.kn,new THREE.CylinderGeometry(.1,.11,.2,8),evM(0x4a3a2a),0,-.38,0)},human3a:()=>add(headG,new THREE.TorusGeometry(.17,.015,6,20),evM(0x222222),0,.04,.12),human4a:()=>{beltV(0x8a6a3a);add(torso,new THREE.BoxGeometry(.4,.5,.15),evM(0x6a5a3a),0,.4,-.2)},
+human5a:()=>{helmM.material=std({color:0xe0b894,roughness:.6});visorM.visible=false;add(headG,new THREE.SphereGeometry(.23,12,8),evM(0x3a2a20),0,.07,-.03).scale.set(1,.7,1);for(const sd of[-1,1])add(headG,new THREE.SphereGeometry(.025,6,6),evM(0x111111),sd*.07,.02,.2);tint(0x4a6a9a);auraV(0xffe9a0)},
+animal1:()=>clawsV(0xe8e0c8,.2),animal2:()=>tailV(0xc8a070,1),animal3a:()=>{earsV(0xc8a070,1);tint(0xc8a070)},animal4a:()=>{eyesV(0xffd24a,2,.06);earsV(0xb88a50,1.4)},animal5a:()=>{maneV(0xb88a50);tailV(0xb88a50,1.8);auraV(0xffd070);pScale(1.18);tint(0xb88a50)},
+alien1:()=>{for(const sd of[-1,1])add(torso,new THREE.SphereGeometry(.09,10,8),evM(0x8a3cff,1.5),sd*.4,.82,.03)},alien2:()=>eyesV(0x9aff4a,2,.12),alien3a:()=>{tint(0x9ad0a0);for(let i=0;i<3;i++)add(torso,new THREE.BoxGeometry(.4,.02,.02),evM(0x9aff9a,1.5),0,.3+i*.12,.2)},
+alien4a:()=>{for(const a of[aL,aR]){a.sh.scale.set(1,1.35,1);add(a.el,new THREE.SphereGeometry(.07,8,6),evM(0x9aff9a,1.5),0,-.7,.1)}},alien5a:()=>{headG.scale.set(1.3,1.5,1.3);add(headG,new THREE.SphereGeometry(.045,8,6),evM(0xff9aff,1.8),0,.14,.2);auraV(0x8affc8);tint(0x7ab89a);pScale(1.05)}};
+
+const runesV=(c,n)=>{for(let i=0;i<n;i++)add(torso,new THREE.TorusGeometry(.35+i*.08,.012,6,28),evM(c,1.6),0,.35+i*.12,0).rotation.x=Math.PI/2};
+const tentV=(c,n)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI-Math.PI/2;let q=grp(torso,Math.sin(a)*.3,.5,-.3);q.rotation.z=a*.6;for(let j=0;j<3;j++){const g=grp(q,0,-.18,0);add(g,new THREE.CapsuleGeometry(.04*(1-j*.2),.2,4,6),evM(c,.4),0,-.1,0);g.rotation.x=.4;q=g}}};
+const capeV=c=>{add(torso,new THREE.BoxGeometry(.6,.9,.03),evM(c),0,.1,-.3).rotation.x=.12};
+const swordV=c=>{add(aL.el,new THREE.BoxGeometry(.05,.8,.02),evM(c,1.5),0,-.5,0);add(aL.el,new THREE.BoxGeometry(.16,.03,.05),dark,0,-.1,0)};
+const cannonV=c=>{for(const sd of[-1,1]){add(torso,new THREE.CylinderGeometry(.08,.1,.5,8),evM(0x445566),sd*.42,.8,.1).rotation.x=Math.PI/2.3;add(torso,new THREE.SphereGeometry(.06,6,6),evM(c,2),sd*.42,.8,.38)}};
+const coreV=c=>{add(torso,new THREE.SphereGeometry(.12,10,8),evM(c,2),0,.4,.22)};
+const spikesV=c=>{for(let i=0;i<10;i++){const a=i*.9;add(torso,new THREE.ConeGeometry(.04,.18,5),evM(c),Math.sin(a)*.25,.2+i*.07,Math.cos(a)*.2-.1)}};
+const faceV=()=>{helmM.material=std({color:0xe0b894,roughness:.6});visorM.visible=false;add(headG,new THREE.SphereGeometry(.23,12,8),evM(0x3a2a20),0,.07,-.03).scale.set(1,.7,1);for(const sd of[-1,1])add(headG,new THREE.SphereGeometry(.025,6,6),evM(0x111111),sd*.07,.02,.2)};
+Object.assign(VIS,{devil3b:()=>{runesV(0xb060ff,2);tint(0x5a3a7a)},devil4b:()=>{hornsV(0xb060ff,.4,.1);hornsV(0x7a3a9a,.3,.5);eyesV(0xd080ff,3,.05)},devil5b:()=>{runesV(0xd080ff,3);wingsV(0x3a1a50,1.3,'bat');auraV(0xb060ff);tint(0x3a2050);pScale(1.05)},
+angel3b:()=>swordV(0xfff0a0),angel4b:()=>{armorV(0xc8d4dc);tint(0xe0e8f0)},angel5b:()=>{wingsV(0xffffff,1.9,'feather');wingsV(0xffffff,1.3,'feather');haloV(0xffd050,.3);auraV(0xffe090);pScale(1.1)},
+robot3b:()=>cannonV(0x2ad0ff),robot4b:()=>coreV(0x2ad0ff),robot5b:()=>{wingsV(0x4a5a66,1.1,'mech');auraV(0x2affff);tint(0x7a8896);pScale(1.12)},
+human3b:()=>{tint(0xb89070);armorV(0x7a6a5a)},human4b:()=>{armorV(0x8a9096);clawsV(0x8a9096,.08)},human5b:()=>{faceV();capeV(0xa02020);auraV(0xffd070);pScale(1.06);tint(0x6a5a4a)},
+animal3b:()=>{tint(0x8a5a30);earsV(0x8a5a30,1.1)},animal4b:()=>hornsV(0xe8e0c8,.5,.4),animal5b:()=>{maneV(0x8a5a30);tailV(0x8a5a30,1.6);auraV(0xff9a4a);pScale(1.4)},
+alien3b:()=>tentV(0x4a9a6a,4),alien4b:()=>{spikesV(0x2a5a3a);tint(0x3a6a4a)},alien5b:()=>{tentV(0x4a9a6a,6);eyesV(0xff3a3a,5,.04);auraV(0xff5a3a);pScale(1.1)}});
 function evoVis(id){if(VIS[id])VIS[id]()}
 function evLine(){for(const l of LINES)if(evoDone[l.id+'1'])return l;return null}
+function evBr(l){for(const b of l.br)if(evoDone[l.id+'3'+b.id])return b;return null}
+const evDone=(l,n)=>n<=2?!!evoDone[l.id+n]:l.br.some(b=>evoDone[l.id+n+b.id]);
 let evSel=null,evOpen=false;
-function stageCard(s,id,cur){const done=evoDone[id],prev=s.stage===1||evoDone[s.line+(s.stage-1)],lvOk=plv>=s.lv,costOk=s.cost.every(([n,c])=>have(n)>=c),ok=!done&&prev&&lvOk&&costOk;
-let h=`<div style="margin-top:7px;padding:6px 8px;border:1px solid ${done?'#8affb0':'#355'};border-radius:8px"><b>第${s.stage}段階 ${s.part}: ${s.n}</b> ${done?'✔進化済み':''}<br>外見: ${s.look}<br>${fxText(s.ap)}<br>必要: Lv${s.lv}(現在${plv}) / ${s.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}`;
-if(!done)h+=`<br><button style="${bs}" ${prev&&lvOk&&costOk?`onclick="evoPick('${id}')"`:'disabled'}>${!prev?'前の段階が必要':!lvOk?'レベル不足':!costOk?'素材不足':'確認する'}</button>`;
-if(evSel===id&&ok)h+=`<div style="margin-top:4px;color:#f0c878">「${s.n}」に進化します。元には戻せません。${s.stage===1?'<br>この系統を選ぶと、他の5系統には進化できなくなります。':''}<br><button class="act" style="${bs}" onclick="evoGo('${id}')">進化する</button> <button style="${bs}" onclick="evoPick(null)">やめる</button></div>`;
+const prevId=e=>e.stage===1?null:e.stage<=3?e.line+(e.stage-1):e.line+(e.stage-1)+e.br;
+function stageCard(s,id){const e=EV.find(x=>x.id===id),done=evoDone[id],pv=prevId(e),prev=!pv||evoDone[pv],lvOk=plv>=s.lv,costOk=s.cost.every(([n,c])=>have(n)>=c),ok=!done&&prev&&lvOk&&costOk;
+let h=`<div style="margin-top:7px;padding:6px 8px;border:1px solid ${done?'#8affb0':'#355'};border-radius:8px"><b>第${e.stage}段階 ${s.part}: ${s.n}</b> ${done?'✔進化済み':''}<br>外見: ${s.look}<br>${fxText(s.ap)}<br>必要: Lv${s.lv}(現在${plv}) / ${s.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}`;
+if(!done)h+=`<br><button style="${bs}" ${ok?`onclick="evoPick('${id}')"`:'disabled'}>${!prev?'前の段階が必要':!lvOk?'レベル不足':!costOk?'素材不足':'確認する'}</button>`;
+if(evSel===id&&ok)h+=`<div style="margin-top:4px;color:#f0c878">「${s.n}」に進化します。元には戻せません。${e.stage===1?'<br>この系統を選ぶと、他の5系統には進化できなくなります。':e.stage===3?'<br>この分岐を選ぶと、もう一方の分岐には進めなくなります。':''}<br><button class="act" style="${bs}" onclick="evoGo('${id}')">進化する</button> <button style="${bs}" onclick="evoPick(null)">やめる</button></div>`;
 return h+'</div>'}
-function renderEv(){const cur=evLine();let h='<b>肉体進化</b>(不可逆)<br><span style="opacity:.7">系統は最初に1つ選びます。各系統は5段階で、最後に最終形態へ。死亡しても失いません。</span>';
-if(!cur)h+=LINES.map(l=>`<div style="margin-top:10px"><b style="color:#f0c878">${l.n}</b> <span style="opacity:.7">${l.tag}</span><br>最終形態: ${l.fin}${stageCard({...l.st[0],line:l.id,stage:1},l.id+'1')}</div>`).join('');
-else h+=`<div style="margin-top:8px"><b style="color:#f0c878">${cur.n}の系統</b> <span style="opacity:.7">${cur.tag}</span><br>最終形態: ${cur.fin}<br>進行: ${cur.st.map((s,i)=>evoDone[cur.id+(i+1)]?'●':'○').join('')} ${cur.st.filter((s,i)=>evoDone[cur.id+(i+1)]).length}/5</div>`+cur.st.map((s,i)=>stageCard({...s,line:cur.id,stage:i+1},cur.id+(i+1))).join('');
+const brHead=b=>`<div style="margin-top:10px;color:#f0c878"><b>分岐「${b.n}の道」</b> <span style="opacity:.7">${b.tag}</span><br>最終形態: ${b.fin}</div>`;
+function renderEv(){const cur=evLine();let h='<b>肉体進化</b>(不可逆)<br><span style="opacity:.7">系統は最初に1つ選びます。第3段階で系統内の分岐があり、最後に最終形態へ。死亡しても失いません。</span>';
+if(!cur)h+=LINES.map(l=>`<div style="margin-top:10px"><b style="color:#f0c878">${l.n}</b> <span style="opacity:.7">${l.tag}</span><br>最終形態(分岐): ${l.br.map(b=>b.fin.split(' — ')[0]).join(' / ')}${stageCard({...l.st[0]},l.id+'1')}</div>`).join('');
+else{const cb=evBr(cur);h+=`<div style="margin-top:8px"><b style="color:#f0c878">${cur.n}の系統</b> <span style="opacity:.7">${cur.tag}</span><br>進行: ${[1,2,3,4,5].map(n=>evDone(cur,n)?'●':'○').join('')} ${[1,2,3,4,5].filter(n=>evDone(cur,n)).length}/5${cb?` / 分岐: ${cb.n}の道`:''}</div>`;
+h+=cur.st.map((s,i)=>stageCard(s,cur.id+(i+1))).join('');
+if(cb)h+=brHead(cb)+cb.st.map((s,i)=>stageCard(s,cur.id+(i+3)+cb.id)).join('');
+else h+='<div style="margin-top:10px;opacity:.8">第3段階で分岐します。どちらか一方を選ぶと、もう一方には進めません。</div>'+cur.br.map(b=>brHead(b)+stageCard(b.st[0],cur.id+'3'+b.id)).join('')}
 $('#evp').innerHTML=h}
 function toggleEv(){const w=!evOpen;closeC();evOpen=w;$('#evp').style.display=w?'block':'none';if(w)renderEv()}
 window.evoPick=id=>{evSel=id;renderEv()};
-window.evoGo=id=>{const e=EV.find(x=>x.id===id),cur=evLine();if(!e||evoDone[id])return;if(cur&&cur.id!==e.line)return toast('別の系統を選択済みです');if(e.stage>1&&!evoDone[e.line+(e.stage-1)])return;if(plv<e.lv||!e.cost.every(([n,c])=>have(n)>=c))return;
+window.evoGo=id=>{const e=EV.find(x=>x.id===id),cur=evLine();if(!e||evoDone[id])return;if(cur&&cur.id!==e.line)return toast('別の系統を選択済みです');const pv=prevId(e);if(pv&&!evoDone[pv])return;
+if(e.br){const cb=evBr(LINES.find(l=>l.id===e.line));if(cb&&cb.id!==e.br)return toast('別の分岐を選択済みです')}
+if(plv<e.lv||!e.cost.every(([n,c])=>have(n)>=c))return;
 e.cost.forEach(([n,c])=>take(n,c));evoDone[id]=1;e.ap(evo);evoVis(id);recalc();hp=Math.min(maxHp,hp+maxHp*.25);evSel=null;toast(`${e.n}に進化した!(${LINES.find(l=>l.id===e.line).n} 第${e.stage}段階)`);sfx('lvup');hud();renderEv();if(invOpen)renderInv();save(true)};
 function renderAb(){let h='<b>習得能力</b>(1〜4キーで発動)<br>';const ids=Object.keys(owned);
 h+=ids.length?ids.map(id=>{const a=AB[id],o=owned[id];return `<div style="margin-top:4px">${a.n} Lv${o.lv}(強化${Math.floor(o.lv/10)}段階) EN${a.en}<br>装備: ${[0,1,2,3].map(i=>`<button style="${bs}${slots[i]===id?';border-color:#f0c878':''}" onclick="equipAb('${id}',${i})">${i+1}</button>`).join('')}</div>`}).join(''):'まだ能力がありません。生物を倒すと一定確率で獲得します。';
