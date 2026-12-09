@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 17</title>
+<title>CREATURE PLANET — Prototype 18</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -48,7 +48,7 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 <div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
 <div id="story"></div>
 <div class="hud">
-  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 17 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 18 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
   <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
   <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力 / N:進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
   <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
@@ -223,10 +223,13 @@ const arm=sd=>{const sh=grp(torso,sd*.42,.62,0);add(sh,new THREE.CapsuleGeometry
 const leg=sd=>{const hp=grp(hips,sd*.14,-.05,0);add(hp,new THREE.CapsuleGeometry(.1,.3,5,10),suit,0,-.22,0);const kn=grp(hp,0,-.44,0);add(kn,new THREE.CapsuleGeometry(.085,.32,5,10),dark,0,-.22,0);add(kn,new THREE.BoxGeometry(.17,.1,.3),orange,0,-.46,.05);return{hp,kn}};
 const aL=arm(-1),aR=arm(1),lL=leg(-1),lR=leg(1);player.scale.setScalar(.92);
 const wHold=grp(aR.el,0,-.42,.04);
-function syncWeapon(){const w=eq.w[wi],id=w?w.id:'';if(id===wId)return;wId=id;wHold.clear();if(!w)return;const me=std({color:0xc8d4dc,metalness:.8,roughness:.3}),gl=std({color:0x2ad0ff,emissive:0x2ad0ff,emissiveIntensity:1.5});
-if(id==='blade'){add(wHold,new THREE.BoxGeometry(.05,.7,.02),me,0,-.3,0);add(wHold,new THREE.BoxGeometry(.14,.04,.06),dark,0,-.02,0)}
-else if(id==='hammer'){add(wHold,new THREE.CylinderGeometry(.03,.03,.7,6),std({color:0x6a4a34}),0,-.25,0);add(wHold,new THREE.BoxGeometry(.28,.2,.2),me,0,-.62,0)}
-else{const L=id==='plasma'?.7:.45;add(wHold,new THREE.BoxGeometry(.1,L,.13),dark,0,-L/2,0);add(wHold,new THREE.BoxGeometry(.04,L*.5,.04),gl,0,-L*.6,.06)}}
+function syncWeapon(){const w=eq.w[wi],id=w?w.id:'';if(id===wId)return;wId=id;wHold.clear();if(!w)return;const me=std({color:0xc8d4dc,metalness:.8,roughness:.3}),em=c=>std({color:c,emissive:c,emissiveIntensity:1.3,roughness:.3}),wood=std({color:0x6a4a34});
+if(w.d.type==='r'){const L=.4+(w.d.range||40)/220,c={pulse:0x2ad0ff,plasma:0xb060ff,laser:0xff4a4a,gauss:0xffe86a}[id]||0x2ad0ff;add(wHold,new THREE.BoxGeometry(.1,L,.13),dark,0,-L/2,0);add(wHold,new THREE.BoxGeometry(.04,L*.5,.04),em(c),0,-L*.6,.06)}
+else if(id==='hammer'){add(wHold,new THREE.CylinderGeometry(.03,.03,.7,6),wood,0,-.25,0);add(wHold,new THREE.BoxGeometry(.28,.2,.2),me,0,-.62,0)}
+else if(id==='spear'){add(wHold,new THREE.CylinderGeometry(.025,.025,1.1,6),wood,0,-.45,0);add(wHold,new THREE.ConeGeometry(.06,.25,6),me,0,-1.05,0).rotation.x=Math.PI}
+else if(id==='axe'){add(wHold,new THREE.CylinderGeometry(.03,.03,.8,6),wood,0,-.3,0);add(wHold,new THREE.BoxGeometry(.3,.22,.04),me,.13,-.62,0)}
+else{const col={blade:0xc8d4dc,saber:0xe8c870,frostblade:0x9ad8ff,magma:0xff6a1a,voidblade:0xb060ff}[id]||0xc8d4dc,L=id==='blade'?.7:id==='saber'?.85:1.05,gl=id==='frostblade'||id==='magma'||id==='voidblade';
+add(wHold,new THREE.BoxGeometry(id==='magma'?.12:.05,L,.02),gl?em(col):std({color:col,metalness:.8,roughness:.3}),0,-L*.45,0);add(wHold,new THREE.BoxGeometry(.16,.04,.06),dark,0,-.02,0)}}
 let ph=0,atkT=0,atkKind='m',lastSt=1,wId='';
 function atkStart(kind){atkT=.34;atkKind=kind;player.rotation.y=yaw+Math.PI}
 function animPlayer(now,dt,spd){const k=Math.min(1,spd/7);ph+=dt*(4+spd*.9);const sw=Math.sin(ph)*.75*k;
@@ -318,7 +321,7 @@ sun.intensity=(.35+2.25*sm(-.1,.35,el))*(1-.65*Math.max(wx.rain,wx.fog*.5))*(inC
 sun.color.copy(sunNight).lerp(sunDusk,sm(-.1,.1,el)).lerp(sunWarm,sm(.1,.4,el));
 sun.position.set(P.x+Math.cos(ang)*38,P.y+Math.abs(el)*45+9,P.z+18);sun.target.position.copy(P);
 const night=1-day;stars.material.opacity=clamp(night*1.2-wx.rain-wx.fog*.6,0,1);
-capMat.emissiveIntensity=.6+night*2.6;spores.material.opacity=.45+.5*night;spores.material.size=.28+.2*night;
+capMat.emissiveIntensity=.6+night*2.6;lampMat.emissiveIntensity=.3+night*2.2;spores.material.opacity=.45+.5*night;spores.material.size=.28+.2*night;
 rain.visible=wx.rain>.03&&!inShip&&!inCave;rain.material.opacity=.4*wx.rain;
 if(rain.visible){for(let i=0;i<RN;i++){let y=rb[i*3+1]-28*dt;if(y<0)y+=22;rb[i*3+1]=y;const x=P.x+rb[i*3],z=P.z+rb[i*3+2],yy=P.y+y;rp.set([x,yy,z,x+.25,yy+.9,z],i*6)}rg.attributes.position.needsUpdate=true}
 clockT+=dt;if(clockT>.5){clockT=0;const m=Math.floor(tod*1440);$('#clock').textContent=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} / ${wName}`}}
@@ -599,7 +602,7 @@ function showLv(){const e=$('#lvup');e.style.display='block';e.innerHTML=`<b sty
 window.closeLv=()=>{lvup.n=0;lvup.pts=0;$('#lvup').style.display='none'};
 function closeC(){abOpen=false;crOpen=false;stOpen=false;shMode='';setOpen=false;evOpen=false;panelAnchor=null;for(const i of['abp','crp','stp','shp','trp','setp','evp'])$('#'+i).style.display='none'}
 /* 戦闘への反映 */
-const defTotal=()=>Object.values(eq.a).reduce((a,i)=>a+(i?i.d.def*q4(i.q):0),0),wAtk=()=>{const w=eq.w[wi];return w?w.d.atk*q4(w.q):25},gj=()=>{const b=eq.a.back;return b?1.1+.04*b.q:1};
+const defTotal=()=>Object.values(eq.a).reduce((a,i)=>a+(i?i.d.def*q4(i.q):0),0),wAtk=()=>{const w=eq.w[wi];return w?w.d.atk*q4(w.q):25},gj=()=>{const b=eq.a.back;return b?1+(b.d.jb||.1)+.04*b.q:1};
 function takeDmg(n){hp-=n*WS.dmg*(100/(100+defTotal()*4))*(1-Math.min(.5,ST.vit*.005))*(1-Math.min(.7,evo.dr))}
 function swapWeapon(){wi^=1;const w=eq.w[wi];toast(wi?'サブ武器: ':'メイン武器: '+(w?w.d.n:'素手'));xpHud();if(crOpen)renderCr()}
 const _o=new THREE.Vector3(),_d=new THREE.Vector3(),_t=new THREE.Vector3();
@@ -634,12 +637,35 @@ const RC=[
 {id:'chest',t:'a',slot:'torso',n:'晶石の胸当て',def:6,cost:[['青晶石',3],['エデン材',1]]},
 {id:'guard',t:'a',slot:'arms',n:'ウッドガード',def:2,cost:[['エデン材',3]]},
 {id:'legs',t:'a',slot:'legs',n:'ファーレギンス',def:3,cost:[['白毛皮',2],['肉塊',1]]},
-{id:'glider',adv:1,t:'a',slot:'back',n:'グライダーパック',def:0,cost:[['青晶石',4],['背びれ棘',1]]}];
+{id:'glider',adv:1,t:'a',slot:'back',n:'グライダーパック',def:0,cost:[['青晶石',4],['背びれ棘',1]]},
+{id:'spear',t:'w',n:'骨の槍',type:'m',atk:34,cost:[['鋭い牙',3],['エデン材',2]]},
+{id:'axe',t:'w',n:'戦斧',type:'m',atk:44,cost:[['岩石',4],['エデン材',3],['青晶石',2]]},
+{id:'saber',t:'w',n:'砂塵のサーベル',type:'m',atk:48,cost:[['砂塵の角',2],['鋭い牙',2],['青晶石',3]]},
+{id:'frostblade',t:'w',n:'氷結の剣',type:'m',atk:56,cost:[['霜の角',2],['氷結の棘',1],['青晶石',4]]},
+{id:'laser',adv:1,t:'w',n:'レーザーライフル',type:'r',atk:40,range:60,cost:[['深層晶石',3],['青晶石',4]]},
+{id:'gauss',adv:1,t:'w',n:'ガウス砲',type:'r',atk:62,range:80,cost:[['深層晶石',6],['星核結晶',2],['外骨格片',3]]},
+{id:'magma',t:'w',n:'溶岩の大剣',type:'m',atk:70,cost:[['溶岩の殻',2],['灼岩の棘',1],['地獄の牙',1],['深層晶石',3]]},
+{id:'voidblade',t:'w',n:'虚無の刃',type:'m',atk:90,cost:[['虚無の牙',2],['歪みの角',1],['星核結晶',3]]},
+{id:'chelm',t:'a',slot:'head',n:'キチンヘルム',def:8,cost:[['外骨格片',2],['白毛皮',2]]},
+{id:'cplate',t:'a',slot:'torso',n:'キチンプレート',def:15,cost:[['外骨格片',5],['青晶石',4]]},
+{id:'cgaunt',t:'a',slot:'arms',n:'キチンガントレット',def:6,cost:[['外骨格片',3],['青晶石',2]]},
+{id:'cleg',t:'a',slot:'legs',n:'キチンレギンス',def:8,cost:[['外骨格片',3],['白毛皮',3]]},
+{id:'crhelm',t:'a',slot:'head',n:'クリスタルヘルム',def:15,cost:[['深層晶石',3],['星核結晶',1]]},
+{id:'crarmor',t:'a',slot:'torso',n:'クリスタルアーマー',def:28,cost:[['深層晶石',6],['星核結晶',2],['外骨格片',3]]},
+{id:'crgaunt',t:'a',slot:'arms',n:'クリスタルガントレット',def:12,cost:[['深層晶石',3],['星核結晶',1]]},
+{id:'crleg',t:'a',slot:'legs',n:'クリスタルレギンス',def:15,cost:[['深層晶石',4],['星核結晶',1]]},
+{id:'jet',adv:1,t:'a',slot:'back',n:'ジェットパック',def:0,jb:.25,cost:[['深層晶石',4],['青晶石',6],['背びれ棘',3]]},
+{id:'hsuit',t:'a',slot:'torso',n:'耐熱スーツ',def:10,env:2.5,cost:[['外骨格片',3],['溶岩の殻',2]]},
+{id:'csuit',t:'a',slot:'torso',n:'防寒スーツ',def:10,env:2.5,cost:[['白毛皮',6],['霜の角',2]]},
+{id:'psuit',t:'a',slot:'torso',n:'防毒スーツ',def:10,env:2.5,cost:[['毒の角',2],['沼の棘',1],['外骨格片',3]]}];
 const isEq=g=>eq.w.includes(g)||Object.values(eq.a).includes(g);
 window.craftIt=(id,q)=>{const r=RC.find(x=>x.id===id);if(r.adv&&!nearBench())return toast('製造台の近くで製作してください');if(!r.cost.every(([n,c])=>((inv[n]||[])[q-1]||0)>=c))return;r.cost.forEach(([n,c])=>inv[n][q-1]-=c);gear.push({uid:++uidN,id,q,d:r});toast(`${r.n} ★${q} を製作`);gainXp(15*q);renderCr();if(invOpen)renderInv()};
 window.eqG=(uid,k)=>{const g=gear.find(x=>x.uid===uid);if(g.d.t==='w'){const j=k==='m'?0:1;if(eq.w[1-j]===g)eq.w[1-j]=null;eq.w[j]=g}else eq.a[g.d.slot]=g;xpHud();renderCr()};
-function renderCr(){let h='<b>製作</b>(素材は同じ品質同士で使用)';
-for(const r of RC)h+=`<div style="margin-top:6px"><b>${r.n}</b>${r.adv?'[製造台]':''} ${r.t==='w'?(r.type==='r'?'遠距離 ':'近接 ')+'攻撃'+r.atk:r.slot==='back'?'背中: ジャンプ強化':'防御'+r.def+'('+{head:'頭',torso:'胴',arms:'腕',legs:'脚'}[r.slot]+')'}<br>必要: ${r.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}<br>${[1,2,3,4,5].map(q=>`<button style="${bs}" ${r.cost.every(([n,c])=>((inv[n]||[])[q-1]||0)>=c)?`onclick="craftIt('${r.id}',${q})"`:'disabled'}>★${q}</button>`).join('')}</div>`;
+let crTab='all';const SLN={head:'頭',torso:'胴',arms:'腕',legs:'脚',back:'背中'};
+const gstat=r=>r.t==='w'?`${r.type==='r'?'遠距離':'近接'} 攻撃${r.atk}${r.range?' 射程'+r.range:''}`:r.slot==='back'?`背中 ジャンプ+${Math.round((r.jb||.1)*100)}%`:`防御${r.def}${r.env?' 環境耐性+'+r.env:''}(${SLN[r.slot]})`;
+window.crT=t=>{crTab=t;renderCr()};
+function renderCr(){let h='<b>製作</b>(素材は同じ品質同士で使用)<br>'+[['all','全て'],['w','武器'],['a','防具']].map(([k,n])=>`<button style="${bs}${crTab===k?';border-color:#f0c878':''}" onclick="crT('${k}')">${n}</button>`).join(' ')+` <span style="opacity:.7;font-size:11px">製造台/鍛冶台の近くで作れるもの: [設備]</span>`;
+for(const r of RC.filter(x=>crTab==='all'||x.t===crTab))h+=`<div style="margin-top:6px"><b>${r.n}</b>${r.adv?'[設備]':''} ${gstat(r)}<br>必要: ${r.cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}<br>${[1,2,3,4,5].map(q=>`<button style="${bs}" ${r.cost.every(([n,c])=>((inv[n]||[])[q-1]||0)>=c)?`onclick="craftIt('${r.id}',${q})"`:'disabled'}>★${q}</button>`).join('')}</div>`;
 h+='<hr style="border-color:#355"><b>所持装備</b>(X: メイン/サブ切替)';
 h+=gear.length?gear.map(g=>`<div style="margin-top:4px">${g.d.n} ★${g.q} ${g.d.t==='w'?`<button style="${bs}" onclick="eqG(${g.uid},'m')">メイン</button><button style="${bs}" onclick="eqG(${g.uid},'s')">サブ</button>`:`<button style="${bs}" onclick="eqG(${g.uid})">装備</button>`}${isEq(g)?' ✔':''}</div>`).join(''):'<br>まだありません';
 $('#crp').innerHTML=h}
@@ -710,22 +736,34 @@ for(const[id,f]of Object.entries({atkBtn:()=>{atkBuf=.15;held.atk=true},jumpBtn:
 $('#slots').onclick=null;$('#slots').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();useAb(+b.dataset.i)}});
 addEventListener('pointerup',()=>held.atk=false);addEventListener('pointercancel',()=>held.atk=false);
 /* ---------- 拠点建築(床・壁・屋根・柱+設備)と自動採集 ---------- */
-const FL=new Map(),pieces=[],mach=[],occ=new Set(),bsto={};let blv=0,curSto=sto,building=false,removing=false,bsel='floor',brot=0,ghost=null,ghostKey='';
+const FL=new Map(),pieces=[],mach=[],occ=new Set(),bsto={};let bmi=0,bcat='s',blv=0,curSto=sto,building=false,removing=false,bsel='floor',brot=0,ghost=null,ghostKey='';
 const bm=std({color:0x8a6a4a,roughness:.9}),bm2=std({color:0x6e7f86,metalness:.4,roughness:.6}),bg=std({color:0x3a4a44,emissive:0x2aff8a,emissiveIntensity:.6}),bc2=std({color:0x2a343a,emissive:0x2ad0ff,emissiveIntensity:.9}),bo=std({color:0xd9822b,roughness:.7});
 const bx=(g,w,h,d,m,x,y,z)=>add(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+const BM=[{n:'木',mat:'エデン材',mult:1,m:bm},{n:'石',mat:'岩石',mult:1.5,m:std({color:0x8a8f86,roughness:1})},{n:'金属',mat:'青晶石',mult:1,m:std({color:0x7a8a96,metalness:.7,roughness:.35})}];
+const lampMat=std({color:0xfff0c0,emissive:0xffd070,emissiveIntensity:.5}),bpOwned={},white=std({color:0xf0ece4,roughness:.8}),paneM=std({color:0x9ad8ff,transparent:true,opacity:.35,roughness:.1});
 const BP={
-floor:{n:'床',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,1.2,4,bm,0,-.6,0)},
-wall:{n:'壁',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,5.2,.3,bm,0,.4,0)},
-door:{n:'扉口',st:1,cost:[['エデン材',2]],mk:g=>{bx(g,.9,5.2,.3,bm,-1.55,.4,0);bx(g,.9,5.2,.3,bm,1.55,.4,0);bx(g,2.2,.7,.3,bm,0,2.65,0)}},
-roof:{n:'屋根',st:1,cost:[['エデン材',2]],mk:g=>bx(g,4,.3,4,bm2,0,3.15,0)},
-pillar:{n:'柱',st:1,cost:[['エデン材',1]],mk:g=>add(g,new THREE.CylinderGeometry(.25,.3,5.2,8),bm,0,.4,0)},
-stair:{n:'階段',st:1,cost:[['エデン材',3]],mk:g=>{for(let i=0;i<8;i++){const hh=(i+1)*.4125;bx(g,.5,hh,2,bm,-1.75+i*.5,hh/2,0)}bx(g,4,2.2,2,bm,0,-1.1,0)}},
-box:{n:'保管箱',cost:[['エデン材',3]],mk:g=>{bx(g,1.2,.9,.9,bo,0,.45,0);bx(g,1.25,.1,.95,bm2,0,.95,0)}},
-gen:{n:'発電機',cost:[['青晶石',4],['エデン材',2]],mk:g=>add(g,new THREE.CylinderGeometry(.5,.55,1.2,12),bg,0,.6,0)},
-bench:{n:'製造台',cost:[['エデン材',4],['青晶石',2]],mk:g=>{bx(g,1.8,.9,.9,bm2,0,.45,0);bx(g,1.5,.5,.05,bc2,0,1.2,-.3).rotation.x=-.4}},
-miner:{n:'採掘機',tech:'auto',cost:[['青晶石',6],['エデン材',3]],mk:g=>{bx(g,1.4,1,1.4,bm2,0,.5,0);add(g,new THREE.ConeGeometry(.3,1,6),bc2,0,1.5,0).rotation.x=Math.PI}},
-coll:{n:'収集装置',tech:'auto',cost:[['青晶石',3],['エデン材',3]],mk:g=>{bx(g,1.2,.8,1.2,bm2,0,.4,0);add(g,new THREE.SphereGeometry(.4,12,10),bg,0,1.1,0)}}};
-const nearBench=()=>pieces.some(p=>p.t==='bench'&&Math.hypot(p.x-PP.x,p.z-PP.z)<6);
+floor:{n:'床',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>bx(g,4,1.2,4,m,0,-.6,0)},
+wall:{n:'壁',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>bx(g,4,5.2,.3,m,0,.4,0)},
+door:{n:'扉口',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>{bx(g,.9,5.2,.3,m,-1.55,.4,0);bx(g,.9,5.2,.3,m,1.55,.4,0);bx(g,2.2,.7,.3,m,0,2.65,0)}},
+window:{n:'窓壁',cat:'s',st:1,bp:'window',cost:[['エデン材',2]],mk:(g,m=bm)=>{bx(g,4,3.2,.3,m,0,-.6,0);bx(g,4,.8,.3,m,0,2.6,0);bx(g,.8,1.2,.3,m,-1.6,1.6,0);bx(g,.8,1.2,.3,m,1.6,1.6,0);bx(g,2.4,1.2,.03,paneM,0,1.6,0)}},
+fence:{n:'柵',cat:'s',st:1,bp:'fence',cost:[['エデン材',1]],mk:(g,m=bm)=>{for(const x of[-1.9,-.65,.65,1.9])bx(g,.14,2.4,.14,m,x,-.1,0);bx(g,4,.1,.08,m,0,.35,0);bx(g,4,.1,.08,m,0,.8,0)}},
+roof:{n:'屋根',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm2)=>bx(g,4,.3,4,m,0,3.15,0)},
+gable:{n:'切妻屋根',cat:'s',st:1,bp:'gable',cost:[['エデン材',3]],mk:(g,m=bm2)=>{add(g,new THREE.BoxGeometry(2.4,.15,4.2),m,-1.05,3.75,0).rotation.z=.6;add(g,new THREE.BoxGeometry(2.4,.15,4.2),m,1.05,3.75,0).rotation.z=-.6}},
+pillar:{n:'柱',cat:'s',st:1,cost:[['エデン材',1]],mk:(g,m=bm)=>add(g,new THREE.CylinderGeometry(.25,.3,5.2,8),m,0,.4,0)},
+stair:{n:'階段',cat:'s',st:1,cost:[['エデン材',3]],mk:(g,m=bm)=>{for(let i=0;i<8;i++){const hh=(i+1)*.4125;bx(g,.5,hh,2,m,-1.75+i*.5,hh/2,0)}bx(g,4,2.2,2,m,0,-1.1,0)}},
+box:{n:'保管箱',cat:'u',cost:[['エデン材',3]],mk:g=>{bx(g,1.2,.9,.9,bo,0,.45,0);bx(g,1.25,.1,.95,bm2,0,.95,0)}},
+gen:{n:'発電機',cat:'u',cost:[['青晶石',4],['エデン材',2]],mk:g=>add(g,new THREE.CylinderGeometry(.5,.55,1.2,12),bg,0,.6,0)},
+bench:{n:'製造台',cat:'u',cost:[['エデン材',4],['青晶石',2]],mk:g=>{bx(g,1.8,.9,.9,bm2,0,.45,0);bx(g,1.5,.5,.05,bc2,0,1.2,-.3).rotation.x=-.4}},
+forge:{n:'鍛冶台',cat:'u',bp:'forge',r:.9,cost:[['岩石',6],['青晶石',4]],mk:g=>{bx(g,1.2,.8,.8,dark,0,.4,0);bx(g,.8,.25,.5,bm2,-.1,.92,0);bx(g,.5,.6,.5,evM(0xff6a1a,1.4),.85,.3,0)}},
+miner:{n:'採掘機',cat:'u',tech:'auto',cost:[['青晶石',6],['エデン材',3]],mk:g=>{bx(g,1.4,1,1.4,bm2,0,.5,0);add(g,new THREE.ConeGeometry(.3,1,6),bc2,0,1.5,0).rotation.x=Math.PI}},
+coll:{n:'収集装置',cat:'u',tech:'auto',cost:[['青晶石',3],['エデン材',3]],mk:g=>{bx(g,1.2,.8,1.2,bm2,0,.4,0);add(g,new THREE.SphereGeometry(.4,12,10),bg,0,1.1,0)}},
+bed:{n:'ベッド',cat:'d',bp:'bed',r:.9,h:.6,cost:[['エデン材',4],['白毛皮',3]],mk:g=>{bx(g,1,.4,2,bm,0,.2,0);bx(g,.9,.2,1.8,white,0,.5,0);bx(g,.6,.15,.4,white,0,.62,-.7)}},
+lamp:{n:'ランプ',cat:'d',bp:'lamp',r:.3,h:2.2,cost:[['エデン材',1],['青晶石',1]],mk:g=>{add(g,new THREE.CylinderGeometry(.05,.07,2.1,6),dark,0,1.05,0);add(g,new THREE.SphereGeometry(.2,10,8),lampMat,0,2.2,0)}},
+table:{n:'テーブルと椅子',cat:'d',bp:'table',r:.9,h:.9,cost:[['エデン材',3]],mk:g=>{bx(g,1.4,.1,.9,bm,0,.85,0);for(const x of[-.6,.6])for(const z of[-.35,.35])bx(g,.08,.85,.08,bm,x,.42,z);for(const x of[-.5,.5]){bx(g,.4,.08,.4,bm,x,.45,.85);bx(g,.4,.4,.06,bm,x,.7,1.03)}}},
+flag:{n:'旗',cat:'d',bp:'flag',r:.3,h:3,cost:[['エデン材',1],['白毛皮',1]],mk:g=>{add(g,new THREE.CylinderGeometry(.04,.05,3,6),dark,0,1.5,0);bx(g,.7,.5,.03,evM(CUR.lc,.6),.38,2.7,0)}}};
+const costOfIdx=(t,i)=>{const d=BP[t];return d.st?[[BM[i].mat,Math.ceil(d.cost[0][1]*BM[i].mult)]]:d.cost},costOf=t=>costOfIdx(t,bmi);
+function sleepBed(){tod=.27;hp=maxHp;energy=maxEn;toast('ぐっすり眠った。朝になった');sfx('lvup');save(true)}
+const nearBench=()=>pieces.some(p=>(p.t==='bench'||p.t==='forge')&&Math.hypot(p.x-PP.x,p.z-PP.z)<6);const envG=()=>Object.values(eq.a).reduce((a,i)=>a+(i?(i.d.env||0)*q4(i.q):0),0);
 function hgt(x,z,py,reach){let b=H(x,z);const f=FL.get(Math.round(x/4)+','+Math.round(z/4));if(f&&f.top<=py+Math.max(reach,1.3)&&f.top>b)b=f.top;
 for(const s of SURF){let t;if(s.k==='d'){const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>s.r*s.r)continue;t=s.top}else if(s.k==='r'){if(Math.abs(x-s.x)>s.hx||Math.abs(z-s.z)>s.hz)continue;t=s.top}
 else{const dx=x-s.x,dz=z-s.z,c=Math.cos(s.th),sn=Math.sin(s.th),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)>2||Math.abs(lz)>1)continue;t=s.by+(lx+2)/4*3.3}
@@ -735,46 +773,51 @@ if(cHp>0){const dx=x-CX,dz=z-CZ,t=CY+2.8;if(dx*dx+dz*dz<3.2&&t<=py+reach&&t>b)b=
 return b}
 function gh(x,z,py){return hgt(x,z,py,.6)}
 function takeI(n,c){const a=inv[n];if(!a)return;for(let i=0;i<5&&c>0;i++){const t=Math.min(a[i],c);a[i]-=t;c-=t}}
-function snap(t,x,z){if(t==='floor'||t==='roof'||t==='stair')return[Math.round(x/4)*4,Math.round(z/4)*4];
-if(t==='wall'||t==='door')return brot?[Math.round((x-2)/4)*4+2,Math.round(z/4)*4]:[Math.round(x/4)*4,Math.round((z-2)/4)*4+2];
+function snap(t,x,z){if(t==='floor'||t==='roof'||t==='stair'||t==='gable')return[Math.round(x/4)*4,Math.round(z/4)*4];
+if(t==='wall'||t==='door'||t==='window'||t==='fence')return brot?[Math.round((x-2)/4)*4+2,Math.round(z/4)*4]:[Math.round(x/4)*4,Math.round((z-2)/4)*4+2];
 if(t==='pillar')return[Math.round((x-2)/4)*4+2,Math.round((z-2)/4)*4+2];return[Math.round(x),Math.round(z)]}
-const pkey=(t,x,z)=>`${t==='door'?'wall':t}|${x}|${z}|${(t==='wall'||t==='door'||t==='stair')?brot:0}|${(t==='floor'||t==='stair'||!BP[t].st)?0:blv}`;
+const pkey=(t,x,z)=>{const c=({door:'wall',window:'wall',fence:'wall',gable:'roof'})[t]||t;return `${c}|${x}|${z}|${(c==='wall'||t==='stair')?brot:0}|${(t==='floor'||t==='stair'||!BP[t].st)?0:blv}`};
 function chk(t,x,z){const d=BP[t];if(occ.has(pkey(t,x,z)))return{msg:'すでに設置されています'};if(Math.hypot(x,z)>90)return{msg:'外周には設置できません'};
-if(d.tech&&!techDone[d.tech])return{msg:'研究が必要です(宇宙船の研究端末)'};if(!d.cost.every(([n,c])=>have(n)>=c))return{msg:'素材が足りません'};
-if(!d.st){if(pieces.some(p=>!p.st&&Math.hypot(p.x-x,p.z-z)<1.6))return{msg:'ほかの設備に近すぎます'};return{ok:1,by:gh(x,z,PP.y+.5)}}
+if(d.bp&&!bpOwned[d.bp])return{msg:'設計図が必要です(建材商で購入)'};if(d.tech&&!techDone[d.tech])return{msg:'研究が必要です(宇宙船の研究端末)'};if(!costOf(t).every(([n,c])=>have(n)>=c))return{msg:'素材が足りません'};
+if(!d.st){if(pieces.some(p=>!p.st&&Math.hypot(p.x-x,p.z-z)<Math.max(.9,(d.r||.8)+(BP[p.t].r||.8))))return{msg:'ほかの設備に近すぎます'};return{ok:1,by:gh(x,z,PP.y+.5)}}
 const hs=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]].map(([a,b])=>H(x+a,z+b)),mx=Math.max(...hs),mn=Math.min(...hs);let near=null,nd=6.5;
 for(const p of pieces)if(p.st){const k=Math.hypot(p.x-x,p.z-z);if(k<nd){nd=k;near=p}}
-if(t==='roof'&&!near)return{msg:'屋根は壁・柱・床の近くに設置します'};
-const ln=t!=='floor'&&t!=='roof',by0=near?near.by0:Math.ceil(mx*2)/2;if(by0<mx-(ln?1.4:.3))return{msg:'地形が高く設置できません'};if(by0-mn>(ln?2.2:1.2))return{msg:'地面との段差が大きすぎます'};const lv=(t==='floor'||t==='stair')?0:blv;return{ok:1,by:by0+lv*3.3,by0}}
-function addPiece(t,x,z,rot,by,by0){const d=BP[t],g=new THREE.Group();d.mk(g);g.position.set(x,by,z);g.rotation.y=rot?Math.PI/2:0;scene.add(g);
-const p={t,x,z,rot,by,g,st:d.st,cols:[],key:pkey(t,x,z),tm:0,alt:0,buf:[]};pieces.push(p);occ.add(p.key);p.by0=by0===undefined?by:by0;p.sf=[];const sf=o=>{SURF.push(o);p.sf.push(o)};
-const cc=(a,b,r,tp)=>{const c=[a,b,r,tp!==undefined?tp:(t==='wall'||t==='door'||t==='pillar'?by+3:by+1)];cols.push(c);p.cols.push(c)};
+if((t==='roof'||t==='gable')&&!near)return{msg:'屋根は壁・柱・床の近くに設置します'};
+const ln=t!=='floor'&&t!=='roof'&&t!=='gable',by0=near?near.by0:Math.ceil(mx*2)/2;if(by0<mx-(ln?1.4:.3))return{msg:'地形が高く設置できません'};if(by0-mn>(ln?2.2:1.2))return{msg:'地面との段差が大きすぎます'};const lv=(t==='floor'||t==='stair')?0:blv;return{ok:1,by:by0+lv*3.3,by0}}
+function addPiece(t,x,z,rot,by,by0,bi){const d=BP[t],g=new THREE.Group(),mi=bi===undefined?bmi:bi;d.mk(g,d.st?BM[mi].m:undefined);g.position.set(x,by,z);g.rotation.y=rot?Math.PI/2:0;scene.add(g);
+const p={t,x,z,rot,by,g,st:d.st,cols:[],key:pkey(t,x,z),tm:0,alt:0,buf:[],bm:mi,cost:costOfIdx(t,mi)};pieces.push(p);occ.add(p.key);p.by0=by0===undefined?by:by0;p.sf=[];const sf=o=>{SURF.push(o);p.sf.push(o)};
+const cc=(a,b,r,tp)=>{const c=[a,b,r,tp!==undefined?tp:(t==='wall'||t==='door'||t==='window'||t==='pillar'?by+3:by+1)];cols.push(c);p.cols.push(c)};
 if(t==='floor')FL.set(Math.round(x/4)+','+Math.round(z/4),{top:by});
-if(t==='wall')for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.45);
+if(t==='wall'||t==='window')for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.45);
+if(t==='fence'){for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.35,by+1);sf({k:'r',x,z,hx:rot?.25:2,hz:rot?2:.25,top:by+1})}
 if(t==='door')for(const i of[-1.55,1.55])cc(rot?x:x+i,rot?z+i:z,.45);
 if(t==='pillar')cc(x,z,.5);
 if(t==='roof')sf({k:'r',x,z,hx:2,hz:2,top:by+3.3});
 if(t==='stair'){const th=rot?Math.PI/2:0,c=Math.cos(th),sn=Math.sin(th);sf({k:'s',x,z,by,th});for(const lx of[-1.5,-.5,.5,1.5])for(const sd of[-1,1]){const lz=sd*1.2;cc(x+lx*c+lz*sn,z-lx*sn+lz*c,.4,by+(lx+2)/4*3.3+.2)}}
-if(!d.st){cc(x,z,.8);sf({k:'d',x,z,r:.7,top:by+1});const lab={box:'保管箱を開く',bench:'製造台(製作メニュー)',gen:'発電機の状態を見る',miner:'採掘機を確認・回収',coll:'収集装置を確認・回収'}[t];
-p.int={x:()=>x,z:()=>z,on:()=>!inShip,label:lab,fn:()=>{if(t==='box'){curSto=bsto;openSh('sto')}else if(t==='bench')toggleCr();else if(t==='gen')toast('発電中(半径25mの機械に電力供給)');
+if(!d.st){const rr=d.r||.8,hh=d.h||1;cc(x,z,rr,by+hh);sf({k:'d',x,z,r:rr*.9,top:by+hh});const lab={box:'保管箱を開く',bench:'製造台(製作メニュー)',forge:'鍛冶台で装備を強化',bed:'ベッドで休む(朝まで)',gen:'発電機の状態を見る',miner:'採掘機を確認・回収',coll:'収集装置を確認・回収'}[t];
+if(lab){p.int={x:()=>x,z:()=>z,on:()=>!inShip,label:lab,fn:()=>{if(t==='box'){curSto=bsto;openSh('sto')}else if(t==='bench')toggleCr();else if(t==='forge')openTr('forge');else if(t==='bed')sleepBed();else if(t==='gen')toast('発電中(半径25mの機械に電力供給)');
 else{const b=p.buf.splice(0);b.forEach(([n,q,c])=>give(n,q,c));if(!b.length)toast(!pieces.some(g2=>g2.t==='gen'&&Math.hypot(g2.x-x,g2.z-z)<25)?'電力がありません(発電機を近くに設置)':pieces.some(g2=>g2.t==='box'&&Math.hypot(g2.x-x,g2.z-z)<25)?'稼働中(産出物は保管箱へ自動搬送)':'稼働中(近くに保管箱があれば自動搬送)')}}};
-ints.push(p.int);if(t==='miner'||t==='coll'){p.spin=g.children[1];mach.push(p)}}}
+ints.push(p.int)}if(t==='miner'||t==='coll'){p.spin=g.children[1];mach.push(p)}}}
 function removePiece(p){for(const q of p.sf||[]){const i=SURF.indexOf(q);if(i>=0)SURF.splice(i,1)}sfx('rm');scene.remove(p.g);p.cols.forEach(c=>{const i=cols.indexOf(c);if(i>=0)cols.splice(i,1)});occ.delete(p.key);if(p.t==='floor')FL.delete(Math.round(p.x/4)+','+Math.round(p.z/4));
 if(p.int)ints.splice(ints.indexOf(p.int),1);const m=mach.indexOf(p);if(m>=0)mach.splice(m,1);pieces.splice(pieces.indexOf(p),1);
-BP[p.t].cost.forEach(([n,c])=>(inv[n]=inv[n]||[0,0,0,0,0])[0]+=c);toast(BP[p.t].n+'を撤去(素材は★1で返却)');save()}
+(p.cost||BP[p.t].cost).forEach(([n,c])=>(inv[n]=inv[n]||[0,0,0,0,0])[0]+=c);toast(BP[p.t].n+'を撤去(素材は★1で返却)');save()}
 const aim=()=>[PP.x-Math.sin(yaw)*6,PP.z-Math.cos(yaw)*6];
 function buildAct(){const[ax,az]=aim();if(removing){let b=null,bd=3.2;for(const p of pieces){const d=Math.hypot(p.x-ax,p.z-az);if(d<bd){bd=d;b=p}}return b?removePiece(b):toast('撤去する建材が近くにありません')}
-const[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z);if(!r.ok)return toast(r.msg);BP[bsel].cost.forEach(([n,c])=>takeI(n,c));addPiece(bsel,x,z,brot,r.by,r.by0);sfx('build');gainXp(5);renderBd();save()}
+const[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z);if(!r.ok)return toast(r.msg);costOf(bsel).forEach(([n,c])=>takeI(n,c));addPiece(bsel,x,z,brot,r.by,r.by0,bmi);sfx('build');gainXp(5);renderBd();save()}
 function buildTick(){if(!building){if(ghost)ghost.visible=false;return}
 const[ax,az]=aim(),[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z),m=$('#bdMsg');
-if(ghostKey!==bsel){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel}
+if(ghostKey!==bsel+bmi){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost,BM[bmi].m);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel+bmi}
 ghost.visible=!removing;ghost.position.set(x,r.by!==undefined?r.by:gh(x,z,PP.y+.5),z);ghost.rotation.y=brot?Math.PI/2:0;ghost.traverse(o=>{if(o.isMesh)o.material.color.set(r.ok?0x66ff88:0xff6666)});
 if(m)m.textContent=removing?'撤去: 消したい建材の近くを狙って F':(r.ok?'設置できます':r.msg)}
 function baseTick(dt){npcTick();bossTick();ecoTick(dt);hazTick(dt);uiTick(dt);panelTick();driftTick(dt);for(const p of mach){if(!pieces.some(g=>g.t==='gen'&&Math.hypot(g.x-p.x,g.z-p.z)<25))continue;p.spin.rotation.y+=dt*3;p.tm+=dt;
 if(p.tm>=40){p.tm=0;const nm=p.t==='miner'?'青晶石':(p.alt^=1)?'ルミナ草':'エデン材',q=rollQ(),c=1+(Math.random()*2|0),bo2=pieces.find(g=>g.t==='box'&&Math.hypot(g.x-p.x,g.z-p.z)<25);
 if(bo2){(bsto[nm]=bsto[nm]||[0,0,0,0,0])[q-1]+=c;note(`[自動] ${nm} ★${q} ×${c} を保管箱へ`)}else if(p.buf.length<20)p.buf.push([nm,q,c])}}}
-function renderBd(){$('#bdp').innerHTML=`<b>建築モード</b> (F/攻撃ボタン: ${removing?'撤去':'設置'})<br>`+Object.keys(BP).map(k=>{const d=BP[k],lock=d.tech&&!techDone[d.tech];return `<button style="${bs}${bsel===k&&!removing?';border-color:#f0c878':''}" ${lock?'disabled':''} onclick="bdSel('${k}')">${d.n}${lock?'🔒':''}</button>`}).join(' ')
-+`<div style="margin:4px 0;font-size:11px">必要: ${BP[bsel].cost.map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}</div><button style="${bs}" onclick="bdRot()">回転(R)</button> <button style="${bs}" onclick="bdLv()">階層: ${blv?'2F':'1F'}(U)</button> <button style="${bs}${removing?';border-color:#ff7a7a':''}" onclick="bdRm()">撤去(Z)</button> <button style="${bs}" onclick="endBuild()">終了(G)</button><div id="bdMsg" style="margin-top:4px;color:#f0c878"></div>`}
+function renderBd(){const ks=Object.keys(BP).filter(k=>BP[k].cat===bcat),d0=BP[bsel],lk0=d0.bp&&!bpOwned[d0.bp];
+$('#bdp').innerHTML=`<b>建築モード</b> (F/攻撃ボタン: ${removing?'撤去':'設置'})<br>`+['s','u','d'].map(c=>`<button style="${bs}${bcat===c?';border-color:#f0c878':''}" onclick="bdCat('${c}')">${{s:'構造',u:'設備',d:'装飾'}[c]}</button>`).join(' ')
++(bcat==='s'?` 材質 ${BM.map((b,i)=>`<button style="${bs}${bmi===i?';border-color:#f0c878':''}" onclick="bdMat(${i})">${b.n}</button>`).join('')}`:'')+'<br>'
++ks.map(k=>{const d=BP[k],lock=(d.tech&&!techDone[d.tech])||(d.bp&&!bpOwned[d.bp]);return `<button style="${bs}${bsel===k&&!removing?';border-color:#f0c878':''}" ${lock?'disabled':''} onclick="bdSel('${k}')">${d.n}${lock?'🔒':''}</button>`}).join(' ')
++`<div style="margin:4px 0;font-size:11px">必要: ${costOf(bsel).map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}${lk0?' (設計図が必要)':''}</div><button style="${bs}" onclick="bdRot()">回転(R)</button> <button style="${bs}" onclick="bdLv()">階層: ${blv?'2F':'1F'}(U)</button> <button style="${bs}${removing?';border-color:#ff7a7a':''}" onclick="bdRm()">撤去(Z)</button> <button style="${bs}" onclick="endBuild()">終了(G)</button><div id="bdMsg" style="margin-top:4px;color:#f0c878"></div>`}
+window.bdCat=c=>{bcat=c;bsel=Object.keys(BP).find(k=>BP[k].cat===c);removing=false;renderBd()};window.bdMat=i=>{bmi=i;renderBd()};
 window.bdSel=k=>{bsel=k;removing=false;renderBd()};window.bdRot=()=>{brot^=1};window.bdLv=()=>{blv^=1;renderBd()};window.bdRm=()=>{removing=!removing;renderBd()};window.endBuild=endBuild;
 function endBuild(){building=false;$('#bdp').style.display='none'}
 function toggleBuild(){if(inShip||inCave)return toast('ここでは建築できません');if(building)return endBuild();building=true;closeC();$('#bdp').style.display='block';renderBd()}
@@ -793,27 +836,43 @@ g.position.set(x,SY,z);scene.add(g);NPCS.push({g,x,z})}
 function stall(ox,col,name,alien,ncol){const x=SX+ox,z=SZ-3;bx(scene,4,1,1,bm,x,SY+.5,z);bx(scene,4.6,.2,2.6,std({color:col,roughness:.8}),x,SY+2.7,z-.6);
 for(const sd of[-1,1])bx(scene,.15,2.7,.15,bm,x+sd*2.1,SY+1.35,z+.4);for(const i of[-1.5,0,1.5])cols.push([x+i,z,.8]);sign(name,x,SY+3.5,z-.6,3.2);mkNpc(alien,x,z-1.6,ncol)}
 {const disc=new THREE.Mesh(new THREE.CylinderGeometry(14,14.5,.3,48),stone);disc.position.set(SX,SY-.1,SZ);disc.receiveShadow=true;scene.add(disc);
-stall(-6,0x2a6f8a,'素材商',false,0x3a7a5a);stall(6,0x8a4a2a,'装備商',true,0x5a3a7a);
+stall(-9,0x2a6f8a,'素材商',false,0x3a7a5a);stall(-3,0x8a4a2a,'武器屋',true,0x5a3a7a);stall(3,0x4a4a6a,'防具屋',false,0x8a3a3a);stall(9,0x6a5a2a,'建材商',true,0xaa6a2a);
 for(const[a,b]of[[-9,-9],[9,-9],[-9,9],[9,9]]){add(scene,new THREE.CylinderGeometry(.08,.1,3.5,6),dark,SX+a,SY+1.75,SZ+b);add(scene,new THREE.SphereGeometry(.28,10,8),std({color:0xffe9a0,emissive:0xffd070,emissiveIntensity:2}),SX+a,SY+3.6,SZ+b);cols.push([SX+a,SZ+b,.3])}
 for(let i=0;i<5;i++){bx(scene,1,1,1,bo,SX+(i%3)*1.1-10,SY+.5+(i>2?1:0),SZ+4+(i>2?.4:0));}cols.push([SX-9.4,SZ+4.2,1.3]);
 sign('集落 エデン・ハーバー(安全地帯)',SX,SY+5.2,SZ+11,9)}
-ints.push({x:()=>SX-6,z:()=>SZ-1.8,on:()=>!inShip,label:'素材商と取引する',fn:()=>openTr('mat')},{x:()=>SX+6,z:()=>SZ-1.8,on:()=>!inShip,label:'装備商と取引する',fn:()=>openTr('gear')});
+for(const[ox,lab,m]of[[-9,'素材商と取引する','mat'],[-3,'武器屋と取引する','wep'],[3,'防具屋と取引する','arm'],[9,'建材商と取引する','bld']])ints.push({x:()=>SX+ox,z:()=>SZ-1.8,on:()=>!inShip,label:lab,fn:()=>openTr(m)});
 function npcTick(){for(const n of NPCS){const dx=PP.x-n.x,dz=PP.z-n.z;n.g.rotation.y=!inShip&&Math.hypot(dx,dz)<9?Math.atan2(dx,dz):0;n.g.position.y=SY+Math.sin(Tt*2+n.x)*.02}}
 function bossTick(){if(beastDone&&Tt>bossRs){cHp=100;beastDone=false;death=0;hitT=0;ring.visible=true;shell.material.color.set(CUR.bc);creature.rotation.z=0;CX=HX;CZ=HZ;CY=H(CX,CZ);bc[0]=CX;bc[1]=CZ;beastAggro=false;$('#obj').textContent='霧の森を探索しよう';toast(BNAME+'が縄張りに戻ってきた')}}
 /* 通貨(CR)・取引: 素材の売却が主な収入。価格は品質別の固定 */
-const PRICE={'エデン材':4,'ルミナ草':3,'青晶石':8,'肉塊':3,'白毛皮':6,'背びれ棘':7,'鋭い牙':9,'巨獣の肉':20,'巨大な牙':40,'外骨格片':30,'星核結晶':120,'夜光の種':80,'螺旋角':60,'橙の背棘':70,'闇の爪':80,'紫核':200,'雷牙':120,'毒腺':120,'焦熱核':120,'砂嵐の羽':120,'霜の核':120,'氷牙':120,'砂塵の角':60,'焼けた棘':70,'灼熱の牙':90,'霜の角':60,'氷結の棘':70,'吹雪の牙':90,'深層晶石':25},QM=[1,1.5,2.2,3.5,6];for(const P of Object.values(PLANETS)){for(const b of(P.sp||[]))if(!PRICE[b.rare[0]])PRICE[b.rare[0]]=60+Math.round(P.k*15);for(const b of P.bosses)if(!PRICE[b.rare[0]])PRICE[b.rare[0]]=120+Math.round(P.k*20)}
-const GOODS=[['エデン材',12],['青晶石',30],['肉塊',10],['白毛皮',18]],GEARS=[['blade',90],['hammer',120],['pulse',150],['hood',60],['chest',140],['guard',50],['legs',70]];
-const sp1=(n,q)=>Math.max(1,Math.round((PRICE[n]||2)*QM[q-1]*evo.sell));let trMode='';
-const openTr=m=>{closeC();trMode=m;$('#trp').style.display='block';renderTr()};
+const PRICE={'岩石':2,'エデン材':4,'ルミナ草':3,'青晶石':8,'肉塊':3,'白毛皮':6,'背びれ棘':7,'鋭い牙':9,'巨獣の肉':20,'巨大な牙':40,'外骨格片':30,'星核結晶':120,'夜光の種':80,'螺旋角':60,'橙の背棘':70,'闇の爪':80,'紫核':200,'雷牙':120,'毒腺':120,'焦熱核':120,'砂嵐の羽':120,'霜の核':120,'氷牙':120,'砂塵の角':60,'焼けた棘':70,'灼熱の牙':90,'霜の角':60,'氷結の棘':70,'吹雪の牙':90,'深層晶石':25},QM=[1,1.5,2.2,3.5,6];for(const P of Object.values(PLANETS)){for(const b of(P.sp||[]))if(!PRICE[b.rare[0]])PRICE[b.rare[0]]=60+Math.round(P.k*15);for(const b of P.bosses)if(!PRICE[b.rare[0]])PRICE[b.rare[0]]=120+Math.round(P.k*20)}
+const GPT={blade:[90,1],hammer:[120,1],pulse:[150,1],plasma:[260,2],hood:[60,1],chest:[140,1],guard:[50,1],legs:[70,1],glider:[300,2],spear:[130,1],axe:[190,1],saber:[300,2],frostblade:[380,2],laser:[520,2],gauss:[900,3],magma:[1100,3],voidblade:[1800,3],
+chelm:[180,2],cplate:[380,2],cgaunt:[160,2],cleg:[200,2],crhelm:[600,3],crarmor:[1200,3],crgaunt:[500,3],crleg:[650,3],jet:[700,2],hsuit:[450,2],csuit:[450,2],psuit:[450,2]};
+for(const r of RC){const g=GPT[r.id];if(g){r.pr=g[0];r.tier=g[1]}}
+const TIERREQ={2:'sahara',3:'inferno'},tierOk=t=>t<=1||!!techDone[TIERREQ[t]];
+const GOODS=[['エデン材',12],['岩石',8],['青晶石',30],['肉塊',10],['白毛皮',18],['ルミナ草',10],['背びれ棘',26],['鋭い牙',32]],BGOODS=[['エデン材',10],['岩石',7],['青晶石',28]];
+const BPS=[['fence','柵',60],['window','窓壁',80],['gable','切妻屋根',120],['lamp','ランプ',100],['table','テーブルと椅子',60],['flag','旗',40],['bed','ベッド',300],['forge','鍛冶台',600]];
+const SHOPS={mat:{n:'素材商(人型)',tabs:['buy','sell']},wep:{n:'武器屋(異形)',tabs:['buy','sell','up'],cat:'w'},arm:{n:'防具屋(人型)',tabs:['buy','sell','up'],cat:'a'},bld:{n:'建材商(異形)',tabs:['buy','sell','bp']},forge:{n:'鍛冶台',tabs:['up'],cat:null}};
+const TABN={buy:'買う',sell:'売る',up:'強化',bp:'設計図'};
+const sp1=(n,q)=>Math.max(1,Math.round((PRICE[n]||2)*QM[q-1]*evo.sell));let trMode='mat',trTab='buy';
+const openTr=m=>{closeC();trMode=m;trTab=SHOPS[m].tabs[0];$('#trp').style.display='block';renderTr()};
+window.trT=t=>{trTab=t;renderTr()};
 window.sell=(n,q,c)=>{const a=inv[n];if(!a)return;const m=Math.min(a[q-1],c);if(m<=0)return;a[q-1]-=m;money+=m*sp1(n,q);sfx('coin');note(`売却: ${n} ★${q} ×${m} (+${m*sp1(n,q)} CR)`);hud();renderTr();if(invOpen)renderInv()};
 window.buy=(n,pr,c)=>{const m=c>=999?Math.floor(money/pr):c;if(m<=0||money<m*pr)return toast('所持金が足りません');money-=m*pr;sfx('coin');(inv[n]=inv[n]||[0,0,0,0,0])[0]+=m;note(`購入: ${n} ★1 ×${m}`);hud();renderTr();if(invOpen)renderInv()};
-window.buyG=(id,pr)=>{if(money<pr)return toast('所持金が足りません');money-=pr;const r=RC.find(x=>x.id===id);gear.push({uid:++uidN,id,q:1,d:r});note(`購入: ${r.n} ★1`);hud();renderTr()};
-function renderTr(){const hr='<hr style="border-color:#355">',B=(t,f)=>`<button style="${bs}" onclick="${f}">${t}</button>`;
-let h=`<b>${trMode==='mat'?'素材商(人型)':'装備商(異形)'}</b> / 所持金 ${money} CR<br><span style="opacity:.7">(翻訳機能で自動翻訳)</span>`;
-if(trMode==='mat'){h+=hr+'<b>素材を売る</b>';const ks=Object.keys(inv).filter(n=>inv[n].some(c=>c));
-h+=ks.length?ks.map(n=>`<div style="margin-top:4px">${n}`+inv[n].map((c,i)=>c?`<br>★${i+1}×${c} (${sp1(n,i+1)}CR) `+B('1',`sell('${n}',${i+1},1)`)+B('10',`sell('${n}',${i+1},10)`)+B(`全(${c*sp1(n,i+1)}CR)`,`sell('${n}',${i+1},999)`):'').join('')+'</div>').join(''):'<div>売れる素材がありません</div>';
-h+=hr+'<b>素材を買う</b>(★1・固定価格)'+GOODS.map(([n,pr])=>`<div style="margin-top:4px">${n} ${pr}CR `+B('1',`buy('${n}',${pr},1)`)+B('10',`buy('${n}',${pr},10)`)+B('最大',`buy('${n}',${pr},999)`)+'</div>').join('')}
-else h+=hr+'<b>装備を買う</b>(★1・固定価格)'+GEARS.map(([id,pr])=>`<div style="margin-top:4px">${RC.find(x=>x.id===id).n} ${pr}CR `+B('買う',`buyG('${id}',${pr})`)+'</div>').join('');
+const gprice=(r,q)=>Math.round(r.pr*QM[q-1]),gsell=g=>Math.max(1,Math.round(g.d.pr*QM[g.q-1]*.4*evo.sell));
+window.buyG2=(id,q)=>{const r=RC.find(x=>x.id===id),pr=gprice(r,q);if(!tierOk(r.tier))return toast('まだ入荷していません');if(money<pr)return toast('所持金が足りません');money-=pr;sfx('coin');gear.push({uid:++uidN,id,q,d:r});note(`購入: ${r.n} ★${q}`);hud();renderTr();if(crOpen)renderCr()};
+window.sellG=uid=>{const g=gear.find(x=>x.uid===uid);if(!g||isEq(g))return toast('装備中のものは売れません');money+=gsell(g);gear.splice(gear.indexOf(g),1);sfx('coin');note(`売却: ${g.d.n} ★${g.q}`);hud();renderTr();if(crOpen)renderCr()};
+const ucost=g=>{const m=trMode==='forge'?1.5:1,b=g.d.t==='w'?[['青晶石',3*g.q],['鋭い牙',g.q+1]]:[['外骨格片',g.q+1],['白毛皮',2*g.q]];if(g.d.tier>=3)b.push(['星核結晶',g.q]);return b.map(([n,c])=>[n,Math.ceil(c*m)])},ucm=g=>trMode==='forge'?0:Math.round(g.d.pr*.6*g.q);
+window.upg=uid=>{const g=gear.find(x=>x.uid===uid);if(!g||g.q>=5)return;const c=ucost(g),cm=ucm(g);if(money<cm||!c.every(([n,k])=>have(n)>=k))return toast('素材か所持金が足りません');c.forEach(([n,k])=>take(n,k));money-=cm;g.q++;sfx('lvup');toast(`${g.d.n} が ★${g.q} に強化された`);gainXp(10*g.q);hud();xpHud();renderTr();if(invOpen)renderInv()};
+window.buyBp=(id,pr)=>{if(bpOwned[id])return;if(money<pr)return toast('所持金が足りません');money-=pr;bpOwned[id]=1;sfx('coin');toast('設計図を入手した');hud();renderTr();if(building)renderBd()};
+function renderTr(){const hr='<hr style="border-color:#355">',B=(t,f)=>`<button style="${bs}" onclick="${f}">${t}</button>`,sh=SHOPS[trMode],cat=sh.cat;
+let h=`<b>${sh.n}</b> / 所持金 ${money} CR<br><span style="opacity:.7">${trMode==='forge'?'素材だけで装備を強化できます(素材は店の1.5倍)':'(翻訳機能で自動翻訳)'}</span><br>`+sh.tabs.map(t=>`<button style="${bs}${trTab===t?';border-color:#f0c878':''}" onclick="trT('${t}')">${TABN[t]}</button>`).join(' ');
+const gl=()=>gear.filter(g=>!cat||g.d.t===cat);
+if(trTab==='buy'&&cat)h+=hr+`<b>${cat==='w'?'武器':'防具'}を買う</b>(★1〜★3・固定価格)`+RC.filter(r=>r.t===cat&&r.pr).sort((a,b)=>a.tier-b.tier||a.pr-b.pr).map(r=>`<div style="margin-top:6px"><b>${r.n}</b> <span style="opacity:.7">${gstat(r)}</span><br>${tierOk(r.tier)?[1,2,3].map(q=>B(`★${q} ${gprice(r,q)}CR`,`buyG2('${r.id}',${q})`)).join(''):`<span style="color:#ff9a8a">航行技術「${PLANETS[TIERREQ[r.tier]].n}」の研究後に入荷</span>`}</div>`).join('');
+else if(trTab==='buy'){const GD=trMode==='bld'?BGOODS:GOODS;h+=hr+'<b>素材を買う</b>(★1・固定価格)'+GD.map(([n,pr])=>`<div style="margin-top:4px">${n} ${pr}CR `+B('1',`buy('${n}',${pr},1)`)+B('10',`buy('${n}',${pr},10)`)+B('最大',`buy('${n}',${pr},999)`)+'</div>').join('')}
+else if(trTab==='sell'&&cat){const g=gl().filter(x=>!isEq(x));h+=hr+'<b>装備を売る</b>(装備中は売れません)'+(g.length?g.map(x=>`<div style="margin-top:4px">${x.d.n} ★${x.q} ${B(`売る ${gsell(x)}CR`,`sellG(${x.uid})`)}</div>`).join(''):'<div>売れる装備がありません</div>')}
+else if(trTab==='sell'){h+=hr+'<b>素材を売る</b>';const ks=Object.keys(inv).filter(n=>inv[n].some(c=>c));h+=ks.length?ks.map(n=>`<div style="margin-top:4px">${n}`+inv[n].map((c,i)=>c?`<br>★${i+1}×${c} (${sp1(n,i+1)}CR) `+B('1',`sell('${n}',${i+1},1)`)+B('10',`sell('${n}',${i+1},10)`)+B(`全(${c*sp1(n,i+1)}CR)`,`sell('${n}',${i+1},999)`):'').join('')+'</div>').join(''):'<div>売れる素材がありません</div>'}
+else if(trTab==='up'){const g=gl();h+=hr+'<b>装備の強化</b>(品質★+1、最大★5)'+(g.length?g.map(x=>{const c=ucost(x),cm=ucm(x),ok=x.q<5&&money>=cm&&c.every(([n,k])=>have(n)>=k);return `<div style="margin-top:6px"><b>${x.d.n}</b> ★${x.q}${isEq(x)?' (装備中)':''}<br>${x.q>=5?'これ以上強化できません':`必要: ${cm?cm+'CR / ':''}${c.map(([n,k])=>`${n} ${have(n)}/${k}`).join(' , ')}<br>`+B(ok?`★${x.q+1}に強化`:'素材不足',`upg(${x.uid})`).replace('<button',ok?'<button':'<button disabled')}</div>`}).join(''):'<div>強化できる装備がありません</div>')}
+else if(trTab==='bp'){h+=hr+'<b>設計図</b>(建築に使える部品が増えます)'+BPS.map(([id,n,pr])=>`<div style="margin-top:4px">${n} ${bpOwned[id]?'(購入済み)':B(`${pr}CR`,`buyBp('${id}',${pr})`)}</div>`).join('')}
 $('#trp').innerHTML=h}
 /* ---------- 惑星間移動・ボス2体・洞窟ダンジョン・生態系・環境ダメージ ---------- */
 $('#pname').textContent=CUR.n;
@@ -874,7 +933,7 @@ function exitCave(){inCave=false;PP.set(CE[0],H(CE[0],CE[1]),CE[1]+4);yaw=Math.P
 ints.push({x:()=>CE[0],z:()=>CE[1],on:()=>!inShip&&!inCave,label:'洞窟に入る',fn:enterCave},{x:()=>C0+CS*.6,z:()=>0,on:()=>inCave,label:'洞窟から出る',fn:exitCave});
 let flash=0,liqT=0;
 const liquid=CUR.wl>-1e8?(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:CUR.wcol,emissive:CUR.wem,emissiveIntensity:CUR.wei,transparent:CUR.wop<1,opacity:CUR.wop,roughness:.2,metalness:.1,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=CUR.wl;scene.add(m);return m})():null;
-function liqTick(dt){if(liquid){liquid.visible=!inShip&&!inCave;liquid.position.set(PP.x,CUR.wl,PP.z);if(liquid.visible&&PP.y<CUR.wl-.1&&CUR.wdmg){const d=CUR.wdmg-evo.env-defTotal()*.2;if(d>0){hp-=d*dt;hurt=Math.max(hurt,1);liqT-=dt;if(liqT<=0){liqT=10;toast('危険な液体に浸かっている!早く上がろう')}}}}
+function liqTick(dt){if(liquid){liquid.visible=!inShip&&!inCave;liquid.position.set(PP.x,CUR.wl,PP.z);if(liquid.visible&&PP.y<CUR.wl-.1&&CUR.wdmg){const d=CUR.wdmg-evo.env-defTotal()*.2-envG();if(d>0){hp-=d*dt;hurt=Math.max(hurt,1);liqT-=dt;if(liqT<=0){liqT=10;toast('危険な液体に浸かっている!早く上がろう')}}}}
 if(CUR.lightning&&wx.rain>.3&&Math.random()<dt*.12){flash=1;setTimeout(()=>sfx('thunder'),400+Math.random()*900)}flash=Math.max(0,flash-dt*2.5)}
 /* 各惑星のボス(残り2体): 固定の縄張り・初回討伐で固有能力・30分で復活 */
 {const cand=[[62,34],[-44,66],[28,-72],[-70,-30],[70,-40],[-20,-72]];let k=0;const okc=c=>Math.hypot(c[0]-SX,c[1]-SZ)>45&&Math.hypot(c[0]-CE[0],c[1]-CE[1])>25;
@@ -893,7 +952,7 @@ function ecoTick(dt){ecoT+=dt;if(ecoT<5)return;ecoT=0;
 if(rareA&&(rareA.dead||Tt>rareA.exp)){scene.remove(rareA.g);animals.splice(animals.indexOf(rareA),1);rareA=null}
 if(!rareA&&Math.random()<.015){const[x,z]=spot2(25);rareA=makeAnimal(RARE,x,z);rareA.exp=Tt+480;animals.push(rareA);toast('珍しい生物の気配がする…')}}
 /* 環境ダメージ: 防具の防御力に応じた耐性で軽減(集落・宇宙船・洞窟では無効) */
-let hazT=0;function hazTick(dt){liqTick(dt);if(!CUR.haz||inShip||inCave||Math.hypot(PP.x-SX,PP.z-SZ)<16)return;const el=Math.sin((tod-.25)*6.2832),base=CUR.haz==='heat'?(el>0?CUR.hd:0):CUR.haz==='cold'?CUR.hd*(el<0?1.4:.7):CUR.hd,d=base-defTotal()*.3-evo.env;
+let hazT=0;function hazTick(dt){liqTick(dt);if(!CUR.haz||inShip||inCave||Math.hypot(PP.x-SX,PP.z-SZ)<16)return;const el=Math.sin((tod-.25)*6.2832),base=CUR.haz==='heat'?(el>0?CUR.hd:0):CUR.haz==='cold'?CUR.hd*(el<0?1.4:.7):CUR.hd,d=base-defTotal()*.3-evo.env-envG();
 if(d>0){hp-=d*dt;hurt=Math.max(hurt,1);hazT-=dt;if(hazT<=0){hazT=20;toast(({heat:'高温',cold:'極寒',burn:'灼熱',toxic:'毒の大気',shock:'放電',rad:'放射線'})[CUR.haz]+'でダメージを受けている(防具の防御力で軽減できる)')}}}
 /* ---------- HUDカスタマイズ・ミニマップ・全体地図・設定 ---------- */
 const HUD={info:'#hInfo',status:'#hStatus',help:'#hHelp',menu:'#hMenu',slots:'#slots',act:'#hAct',xp:'#hXp',mini:'#mini',stick:'#touchpad'};
@@ -1000,6 +1059,8 @@ const PNL=['abp','crp','stp','shp','trp','setp','evp','inv','dexp'];
 function closeAll(){closeC();if(invOpen)toggleInv();if(dexOpen)toggleDex()}
 function panelTick(){const any=PNL.some(i=>$('#'+i).style.display==='block');$('#xClose').style.display=any?'block':'none';if(any&&panelAnchor&&Math.hypot(PP.x-panelAnchor[0],PP.z-panelAnchor[1])>5)closeAll()}
 {const order=Object.keys(PLANETS);for(let i=3;i<order.length;i++){const P=PLANETS[order[i]],pv=PLANETS[order[i-1]];TECH.push({id:order[i],n:P.n+'航行',cost:[['青晶石',8+i*3],[pv.sp[0].rare[0],2],['深層晶石',2+i]],req:order[i-1]})}}
+TY.stone={name:'岩石',xp:6,min:2,max:5,rare:null,mk(){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7,0).translate(0,.45,0),std({color:0x8a8f86,roughness:1}));m.scale.set(1+Math.random()*.6,.7+Math.random()*.5,1+Math.random()*.6);m.rotation.y=Math.random()*3;m.castShadow=true;return m}};
+for(let i=0;i<30;i++){const[x,z]=spot2(10);addNode(TY.stone,x,z)}
 bindB('#xClose',closeAll);bindB('#evBtn',toggleEv);$('#jumpBtn').addEventListener('pointerdown',()=>{held.jmp=true});addEventListener('pointerup',()=>{held.jmp=false});addEventListener('pointercancel',()=>{held.jmp=false});
 /* 惑星の空気感: サハラ=砂塵と2つ目の太陽、フロスト=雪とオーロラ */
 const drift=CUR.drift?(()=>{const n=CUR.drift.n,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([PP.x+(Math.random()-.5)*60,Math.random()*18,PP.z+(Math.random()-.5)*60],i*3);
@@ -1016,10 +1077,10 @@ if(a[i]>PP.x+30)a[i]-=60;else if(a[i]<PP.x-30)a[i]+=60;if(a[i+2]>PP.z+30)a[i+2]-
 drift.geometry.attributes.position.needsUpdate=true;drift.material.opacity=.45+storm*.4}
 /* ---------- オートセーブ(一定間隔・重要イベント・終了時) ---------- */
 function snapshot(){const P=player.position,sp=flying?flight.to:shipPos,prev=(WORLD.d&&WORLD.d.planets)||{};
-const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by,by0:p.by0})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,explored:expCv.toDataURL(),dest,caveSeen,cexp:Array.from(cexp),
+const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by,by0:p.by0,bm:p.bm})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,explored:expCv.toDataURL(),dest,caveSeen,cexp:Array.from(cexp),
 pos:inShip?[shipPos.x+4.5,shipPos.z]:inCave?[CE[0],CE[1]+4]:[P.x,P.z],yaw};
 return{v:2,plv,xp,alloc:{...alloc},money,Tt,tod,hp,energy,inv,sto,gear:gear.map(g=>({id:g.id,q:g.q})),eqw:eq.w.map(g=>g?gear.indexOf(g):-1),eqa:Object.fromEntries(Object.entries(eq.a).map(([k,g])=>[k,g?gear.indexOf(g):-1])),wi,
-owned,slots:[...slots],evoDone,techDone,dex,bossDone,planets:{...prev,[PLANET]:pl}}}
+owned,slots:[...slots],evoDone,techDone,dex,bossDone,bp:bpOwned,planets:{...prev,[PLANET]:pl}}}
 let lastSave=0;
 async function save(force){const n=performance.now();if(!force&&n-lastSave<1500)return;lastSave=n;
 try{WORLD.d=snapshot();WORLD.updated=Date.now();await dbPut(WORLD);$('#saveInd').textContent=DB?'● オートセーブ済み '+new Date().toTimeString().slice(0,5):'⚠ 保存不可の環境'}catch(e){$('#saveInd').textContent='⚠ 保存に失敗'}}
@@ -1030,11 +1091,11 @@ d.gear.forEach(g=>gear.push({uid:++uidN,id:g.id,q:g.q,d:RC.find(r=>r.id===g.id)}
 eq.w=d.eqw.map(i=>i>=0?gear[i]:null);for(const[k,i]of Object.entries(d.eqa))if(i>=0)eq.a[k]=gear[i];wi=d.wi;
 Object.assign(owned,d.owned);d.slots.forEach((x,i)=>slots[i]=x);
 for(const id of evoOrder(d.evoDone)){evoDone[id]=1;EV.find(e=>e.id===id).ap(evo);evoVis(id)}
-Object.assign(techDone,d.techDone);Object.assign(dex,d.dex);Object.assign(bossDone,d.bossDone||{});if(d.bossFirst)bossDone['棘の巨獣']=1;
+Object.assign(techDone,d.techDone);Object.assign(dex,d.dex);Object.assign(bossDone,d.bossDone||{});Object.assign(bpOwned,d.bp||{});if(d.bossFirst)bossDone['棘の巨獣']=1;
 const pd=d.v===2?(d.planets||{})[PLANET]:(PLANET==='eden'?d:null);
 if(pd){for(const k in pd.bsto)bsto[k]=pd.bsto[k];bossRs=pd.bossRs||0;dest=pd.dest||null;routeT=0;if(pd.cexp&&pd.cexp.length===cexp.length)cexp.set(pd.cexp);caveSeen=!!pd.caveSeen;if(pd.explored&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>ectx.drawImage(im,0,0);im.src=pd.explored}
 shipPos.set(pd.shipPos[0],H(pd.shipPos[0],pd.shipPos[1]),pd.shipPos[1]);shipG.position.copy(shipPos);shipCol[0]=shipPos.x;shipCol[1]=shipPos.z;
-for(const p of pd.pieces){brot=p.rot;blv=p.by0===undefined?0:Math.round((p.by-p.by0)/3.3);addPiece(p.t,p.x,p.z,p.rot,p.by,p.by0)}brot=0;blv=0;
+for(const p of pd.pieces){brot=p.rot;blv=p.by0===undefined?0:Math.round((p.by-p.by0)/3.3);addPiece(p.t,p.x,p.z,p.rot,p.by,p.by0,p.bm)}brot=0;blv=0;
 const nn=nodes.filter(n=>!n.bio);pd.nodes.forEach((a,i)=>{const n=nn[i];if(!n)return;n.alive=!!a[0];n.q=a[1];n.rs=a[2];n.m.visible=n.alive});
 PP.set(pd.pos[0],H(pd.pos[0],pd.pos[1]),pd.pos[1]);yaw=pd.yaw;vy=0;
 if(pd.beast.dead){cHp=0;beastDone=true;ring.visible=false;shell.material.color.set(0x2a2a28);$('#obj').textContent='生物を討伐しました'}else cHp=pd.beast.cHp}
