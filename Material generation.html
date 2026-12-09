@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 18</title>
+<title>CREATURE PLANET — Prototype 19</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -48,7 +48,7 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 <div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
 <div id="story"></div>
 <div class="hud">
-  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 18 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 19 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
   <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
   <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力 / N:進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
   <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
@@ -285,7 +285,7 @@ else toast(d<5.8?'対象の方を向いてください':'対象に近づいて�
 const scan=()=>{if(energy<12)return toast('エネルギー不足');energy-=12;hud();toast('スキャン:近くに未知の生物反応')};
 let jumpBuf=0,coyote=0,airJ=1;const jump=()=>{if(!grounded&&coyote<=0&&airJ>0){airJ--;vy=8*evo.jump*gj();sfx('jump');return}jumpBuf=.15};
 const toggleView=()=>{third=!third;toast(third?'三人称視点':'一人称視点')};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyV')toggleView();if(e.code==='KeyQ')scan();if(e.code==='KeyE')gather();if(e.code==='KeyI')toggleInv();if(e.code==='KeyB')toggleDex();if(e.code==='KeyP')toggleAb();if(e.code==='KeyC')toggleCr();if(e.code==='KeyT')toggleSt();if(e.code==='KeyX')swapWeapon();if(e.code==='KeyG')toggleBuild();if(e.code==='KeyM')toggleMini();if(e.code==='KeyK')toggleBig();if(e.code==='KeyO')toggleSet();if(e.code==='Escape')closeAll();if(e.code==='KeyN')toggleEv();if(building&&e.code==='KeyR')bdRot();if(building&&e.code==='KeyU')bdLv();if(building&&e.code==='KeyZ')bdRm();if(e.code==='Enter')closeLv();const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(di>=0)useAb(di)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyV')toggleView();if(e.code==='KeyQ')scan();if(e.code==='KeyE')gather();if(e.code==='KeyI')toggleInv();if(e.code==='KeyB')toggleDex();if(e.code==='KeyP')toggleAb();if(e.code==='KeyC')toggleCr();if(e.code==='KeyT')toggleSt();if(e.code==='KeyX')swapWeapon();if(e.code==='KeyG')toggleBuild();if(e.code==='KeyM')toggleMini();if(e.code==='KeyK')toggleBig();if(e.code==='KeyO')toggleSet();if(e.code==='Escape')closeAll();if(e.code==='KeyN')toggleEv();if(building&&e.code==='KeyR')bdRot();if(building&&e.code==='KeyU')bdLvU(1);if(building&&e.code==='KeyJ')bdLvU(-1);if(building&&e.code==='KeyZ')bdRm();if(e.code==='Enter')closeLv();const di=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(di>=0)useAb(di)});
 addEventListener('keyup',e=>keys[e.code]=false);
 $('#viewBtn').onclick=toggleView;$('#atkBtn').onclick=attack;$('#scanBtn').onclick=scan;$('#jumpBtn').onclick=jump;
 /* 視点ドラッグ(マウス・タッチ共通) */
@@ -742,7 +742,7 @@ const bx=(g,w,h,d,m,x,y,z)=>add(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
 const BM=[{n:'木',mat:'エデン材',mult:1,m:bm},{n:'石',mat:'岩石',mult:1.5,m:std({color:0x8a8f86,roughness:1})},{n:'金属',mat:'青晶石',mult:1,m:std({color:0x7a8a96,metalness:.7,roughness:.35})}];
 const lampMat=std({color:0xfff0c0,emissive:0xffd070,emissiveIntensity:.5}),bpOwned={},white=std({color:0xf0ece4,roughness:.8}),paneM=std({color:0x9ad8ff,transparent:true,opacity:.35,roughness:.1});
 const BP={
-floor:{n:'床',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>bx(g,4,1.2,4,m,0,-.6,0)},
+floor:{n:'床',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm,lv=0)=>lv>0?bx(g,4,.3,4,m,0,-.15,0):bx(g,4,1.2,4,m,0,-.6,0)},
 wall:{n:'壁',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>bx(g,4,5.2,.3,m,0,.4,0)},
 door:{n:'扉口',cat:'s',st:1,cost:[['エデン材',2]],mk:(g,m=bm)=>{bx(g,.9,5.2,.3,m,-1.55,.4,0);bx(g,.9,5.2,.3,m,1.55,.4,0);bx(g,2.2,.7,.3,m,0,2.65,0)}},
 window:{n:'窓壁',cat:'s',st:1,bp:'window',cost:[['エデン材',2]],mk:(g,m=bm)=>{bx(g,4,3.2,.3,m,0,-.6,0);bx(g,4,.8,.3,m,0,2.6,0);bx(g,.8,1.2,.3,m,-1.6,1.6,0);bx(g,.8,1.2,.3,m,1.6,1.6,0);bx(g,2.4,1.2,.03,paneM,0,1.6,0)}},
@@ -776,18 +776,18 @@ function takeI(n,c){const a=inv[n];if(!a)return;for(let i=0;i<5&&c>0;i++){const 
 function snap(t,x,z){if(t==='floor'||t==='roof'||t==='stair'||t==='gable')return[Math.round(x/4)*4,Math.round(z/4)*4];
 if(t==='wall'||t==='door'||t==='window'||t==='fence')return brot?[Math.round((x-2)/4)*4+2,Math.round(z/4)*4]:[Math.round(x/4)*4,Math.round((z-2)/4)*4+2];
 if(t==='pillar')return[Math.round((x-2)/4)*4+2,Math.round((z-2)/4)*4+2];return[Math.round(x),Math.round(z)]}
-const pkey=(t,x,z)=>{const c=({door:'wall',window:'wall',fence:'wall',gable:'roof'})[t]||t;return `${c}|${x}|${z}|${(c==='wall'||t==='stair')?brot:0}|${(t==='floor'||t==='stair'||!BP[t].st)?0:blv}`};
+const pkey=(t,x,z)=>{const c=({door:'wall',window:'wall',fence:'wall',gable:'roof'})[t]||t;return `${c}|${x}|${z}|${(c==='wall'||t==='stair')?brot:0}|${!BP[t].st?0:blv}`};
 function chk(t,x,z){const d=BP[t];if(occ.has(pkey(t,x,z)))return{msg:'すでに設置されています'};if(Math.hypot(x,z)>90)return{msg:'外周には設置できません'};
 if(d.bp&&!bpOwned[d.bp])return{msg:'設計図が必要です(建材商で購入)'};if(d.tech&&!techDone[d.tech])return{msg:'研究が必要です(宇宙船の研究端末)'};if(!costOf(t).every(([n,c])=>have(n)>=c))return{msg:'素材が足りません'};
 if(!d.st){if(pieces.some(p=>!p.st&&Math.hypot(p.x-x,p.z-z)<Math.max(.9,(d.r||.8)+(BP[p.t].r||.8))))return{msg:'ほかの設備に近すぎます'};return{ok:1,by:gh(x,z,PP.y+.5)}}
 const hs=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]].map(([a,b])=>H(x+a,z+b)),mx=Math.max(...hs),mn=Math.min(...hs);let near=null,nd=6.5;
 for(const p of pieces)if(p.st){const k=Math.hypot(p.x-x,p.z-z);if(k<nd){nd=k;near=p}}
 if((t==='roof'||t==='gable')&&!near)return{msg:'屋根は壁・柱・床の近くに設置します'};
-const ln=t!=='floor'&&t!=='roof'&&t!=='gable',by0=near?near.by0:Math.ceil(mx*2)/2;if(by0<mx-(ln?1.4:.3))return{msg:'地形が高く設置できません'};if(by0-mn>(ln?2.2:1.2))return{msg:'地面との段差が大きすぎます'};const lv=(t==='floor'||t==='stair')?0:blv;return{ok:1,by:by0+lv*3.3,by0}}
-function addPiece(t,x,z,rot,by,by0,bi){const d=BP[t],g=new THREE.Group(),mi=bi===undefined?bmi:bi;d.mk(g,d.st?BM[mi].m:undefined);g.position.set(x,by,z);g.rotation.y=rot?Math.PI/2:0;scene.add(g);
+const ln=t!=='floor'&&t!=='roof'&&t!=='gable',by0=near?near.by0:Math.ceil(mx*2)/2;if(blv===0){if(by0<mx-(ln?1.4:.3))return{msg:'地形が高く設置できません'};if(by0-mn>(ln?2.2:1.2))return{msg:'地面との段差が大きすぎます'}}const lv=blv;if(lv>0&&!pieces.some(p=>p.st&&Math.hypot(p.x-x,p.z-z)<=4.6&&Math.round((p.by-p.by0)/3.3)>=lv-1))return{msg:'下の階に、支えとなる部品(壁・床・屋根・階段)が必要です'};return{ok:1,by:by0+lv*3.3,by0}}
+function addPiece(t,x,z,rot,by,by0,bi){const d=BP[t],g=new THREE.Group(),mi=bi===undefined?bmi:bi,lvl=Math.round((by-(by0===undefined?by:by0))/3.3);d.mk(g,d.st?BM[mi].m:undefined,lvl);g.position.set(x,by,z);g.rotation.y=rot?Math.PI/2:0;scene.add(g);
 const p={t,x,z,rot,by,g,st:d.st,cols:[],key:pkey(t,x,z),tm:0,alt:0,buf:[],bm:mi,cost:costOfIdx(t,mi)};pieces.push(p);occ.add(p.key);p.by0=by0===undefined?by:by0;p.sf=[];const sf=o=>{SURF.push(o);p.sf.push(o)};
 const cc=(a,b,r,tp)=>{const c=[a,b,r,tp!==undefined?tp:(t==='wall'||t==='door'||t==='window'||t==='pillar'?by+3:by+1)];cols.push(c);p.cols.push(c)};
-if(t==='floor')FL.set(Math.round(x/4)+','+Math.round(z/4),{top:by});
+if(t==='floor'){if(lvl===0)FL.set(Math.round(x/4)+','+Math.round(z/4),{top:by});else sf({k:'r',x,z,hx:2,hz:2,top:by})}
 if(t==='wall'||t==='window')for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.45);
 if(t==='fence'){for(let i=-1.5;i<=1.5;i++)cc(rot?x:x+i,rot?z+i:z,.35,by+1);sf({k:'r',x,z,hx:rot?.25:2,hz:rot?2:.25,top:by+1})}
 if(t==='door')for(const i of[-1.55,1.55])cc(rot?x:x+i,rot?z+i:z,.45);
@@ -806,7 +806,7 @@ function buildAct(){const[ax,az]=aim();if(removing){let b=null,bd=3.2;for(const 
 const[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z);if(!r.ok)return toast(r.msg);costOf(bsel).forEach(([n,c])=>takeI(n,c));addPiece(bsel,x,z,brot,r.by,r.by0,bmi);sfx('build');gainXp(5);renderBd();save()}
 function buildTick(){if(!building){if(ghost)ghost.visible=false;return}
 const[ax,az]=aim(),[x,z]=snap(bsel,ax,az),r=chk(bsel,x,z),m=$('#bdMsg');
-if(ghostKey!==bsel+bmi){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost,BM[bmi].m);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel+bmi}
+if(ghostKey!==bsel+bmi+'|'+blv){if(ghost)scene.remove(ghost);ghost=new THREE.Group();BP[bsel].mk(ghost,BM[bmi].m,blv);ghost.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.45,depthWrite:false})});scene.add(ghost);ghostKey=bsel+bmi+'|'+blv}
 ghost.visible=!removing;ghost.position.set(x,r.by!==undefined?r.by:gh(x,z,PP.y+.5),z);ghost.rotation.y=brot?Math.PI/2:0;ghost.traverse(o=>{if(o.isMesh)o.material.color.set(r.ok?0x66ff88:0xff6666)});
 if(m)m.textContent=removing?'撤去: 消したい建材の近くを狙って F':(r.ok?'設置できます':r.msg)}
 function baseTick(dt){npcTick();bossTick();ecoTick(dt);hazTick(dt);uiTick(dt);panelTick();driftTick(dt);for(const p of mach){if(!pieces.some(g=>g.t==='gen'&&Math.hypot(g.x-p.x,g.z-p.z)<25))continue;p.spin.rotation.y+=dt*3;p.tm+=dt;
@@ -816,9 +816,9 @@ function renderBd(){const ks=Object.keys(BP).filter(k=>BP[k].cat===bcat),d0=BP[b
 $('#bdp').innerHTML=`<b>建築モード</b> (F/攻撃ボタン: ${removing?'撤去':'設置'})<br>`+['s','u','d'].map(c=>`<button style="${bs}${bcat===c?';border-color:#f0c878':''}" onclick="bdCat('${c}')">${{s:'構造',u:'設備',d:'装飾'}[c]}</button>`).join(' ')
 +(bcat==='s'?` 材質 ${BM.map((b,i)=>`<button style="${bs}${bmi===i?';border-color:#f0c878':''}" onclick="bdMat(${i})">${b.n}</button>`).join('')}`:'')+'<br>'
 +ks.map(k=>{const d=BP[k],lock=(d.tech&&!techDone[d.tech])||(d.bp&&!bpOwned[d.bp]);return `<button style="${bs}${bsel===k&&!removing?';border-color:#f0c878':''}" ${lock?'disabled':''} onclick="bdSel('${k}')">${d.n}${lock?'🔒':''}</button>`}).join(' ')
-+`<div style="margin:4px 0;font-size:11px">必要: ${costOf(bsel).map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}${lk0?' (設計図が必要)':''}</div><button style="${bs}" onclick="bdRot()">回転(R)</button> <button style="${bs}" onclick="bdLv()">階層: ${blv?'2F':'1F'}(U)</button> <button style="${bs}${removing?';border-color:#ff7a7a':''}" onclick="bdRm()">撤去(Z)</button> <button style="${bs}" onclick="endBuild()">終了(G)</button><div id="bdMsg" style="margin-top:4px;color:#f0c878"></div>`}
++`<div style="margin:4px 0;font-size:11px">必要: ${costOf(bsel).map(([n,c])=>`${n} ${have(n)}/${c}`).join(' , ')}${lk0?' (設計図が必要)':''}</div><button style="${bs}" onclick="bdRot()">回転(R)</button> 階層 <button style="${bs}" onclick="bdLvU(-1)">▼(J)</button> <b>${blv+1}F</b> <button style="${bs}" onclick="bdLvU(1)">▲(U)</button> <button style="${bs}${removing?';border-color:#ff7a7a':''}" onclick="bdRm()">撤去(Z)</button> <button style="${bs}" onclick="endBuild()">終了(G)</button><div id="bdMsg" style="margin-top:4px;color:#f0c878"></div>`}
 window.bdCat=c=>{bcat=c;bsel=Object.keys(BP).find(k=>BP[k].cat===c);removing=false;renderBd()};window.bdMat=i=>{bmi=i;renderBd()};
-window.bdSel=k=>{bsel=k;removing=false;renderBd()};window.bdRot=()=>{brot^=1};window.bdLv=()=>{blv^=1;renderBd()};window.bdRm=()=>{removing=!removing;renderBd()};window.endBuild=endBuild;
+window.bdSel=k=>{bsel=k;removing=false;renderBd()};window.bdRot=()=>{brot^=1};window.bdLv=()=>{blv^=1;renderBd()};window.bdLvU=d=>{blv=Math.max(0,Math.min(24,blv+d));renderBd()};window.bdRm=()=>{removing=!removing;renderBd()};window.endBuild=endBuild;
 function endBuild(){building=false;$('#bdp').style.display='none'}
 function toggleBuild(){if(inShip||inCave)return toast('ここでは建築できません');if(building)return endBuild();building=true;closeC();$('#bdp').style.display='block';renderBd()}
 $('#bdBtn').addEventListener('pointerdown',e=>{e.preventDefault();toggleBuild()});
