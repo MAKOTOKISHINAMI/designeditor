@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 19</title>
+<title>CREATURE PLANET — Prototype 20</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -48,7 +48,7 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 <div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
 <div id="story"></div>
 <div class="hud">
-  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 19 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 20 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
   <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
   <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力 / N:進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
   <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
@@ -110,7 +110,7 @@ frost:{n:'フロスト',sd:202,a:1.2,p1:3.3,p2:1.9,p3:2.2,h:.58,s:.18,l:.58,moss
 ,inferno:NP({n:'インフェルノ',sd:303,a:1.3,p1:4.1,p2:2.4,p3:.8,rg:2.2,off:3.2,wl:-1.4,wcol:0xff4a10,wem:0xff3a00,wei:1.6,wop:1,wdmg:5,h:.02,s:.45,l:.16,band:.06,moss:0,sky:0x3a1810,rainc:0x4a2a20,day:1100,wp:[.6,1],wn:['晴れ','火山灰','火山灰'],wt:['火山灰がおさまってきた','火山灰が降り始めた','火山灰が降り始めた'],tr:0x2a1a14,crown:[0x3a2a24,0x4a3a30,0x5a3a2a],alt:[0x3a2a24,0x4a3a30,0x5a3a2a],pu:0,cap:[0xff6a1a,0xff9a2a,0xff4a10],rock:[0x2a2420,0x5a2a1a],nt:30,nm:40,k:2.8,cg:'tet',cs:[1.3,1.6,1.3],th:.8,pg:'cone',capS:1.8,capW:.5,lift:.9,stm:.15,capE:0xff4a10,lm:'volcano',lmn:6,fk:.7,drift:{dx:3,dy:2.2,col:0xff8a2a,n:450,s:.2},haz:'burn',hd:1.2,hab:'火山地帯',lc:0xff5a2a,cave:'tubes',
  bn:'火山の巨獣',bc:0x6a2a1a,b1u:'fire',bosses:[BS('溶岩の主',0x6a2a10,0xff6a1a,0xff8a2a,'fang','fire','溶岩核'),BS('噴煙の主',0x3a3a3a,0xff9a3a,0xffaa4a,'horn','rock','噴煙の羽')],
  sp:[S3('ラヴァホッパー',0x5a2a20,0xff6a1a,0xff8a2a,'溶岩の殻',1.1,1.1),S3('マグマバック',0x3a2020,0xff4a10,0xffaa30,'灼岩の棘',1,1.2),S3('ヘルファング',0x2a1010,0xff3a1a,0xff5a2a,'地獄の牙',1.2,1)],pl:[['fire','wind'],['rock','fire'],['fire','blink']]}),
-aqua:NP({n:'アクア',sd:404,a:.9,p1:5.2,p2:1.1,p3:3,rg:.4,off:4.2,wl:-1.2,wcol:0x2a8ad8,wem:0,wei:0,wop:.78,wdmg:0,h:.12,s:.5,l:.55,band:.05,moss:0,sky:0x9ad8f0,rainc:0x6a8aa0,day:1300,wp:[.5,.75],wn:['晴れ','霧','スコール'],wt:['空が晴れてきた','海霧が立ち込めてきた','スコールが降り始めた'],tr:0x7a5a3a,crown:[0x3aa84a,0x5ac85a,0x2a8a5a],alt:[0x3aa84a,0x5ac85a,0x2a8a5a],pu:0,cap:[0xff7a8a,0xffb04a,0xff5acf],rock:[0xb8b09a,0x6a8a9a],nt:60,nm:50,k:3.3,cg:'sph',cs:[1.9,.4,1.9],th:1.1,pg:'cone',capS:1.4,capW:.6,lift:.5,stm:.3,capE:0x6a1a3a,lm:'coral',lmn:10,fk:1.1,drift:{dx:.5,dy:.8,col:0xcff8ff,n:300,s:.14},haz:null,hd:0,hab:'島と浅瀬',lc:0x3affd8,cave:'cavern',grav:.85,
+aqua:NP({n:'アクア',sd:404,a:.9,p1:5.2,p2:1.1,p3:3,rg:.4,off:2.6,wl:-1.2,wcol:0x2a8ad8,wem:0,wei:0,wop:.78,wdmg:0,h:.12,s:.5,l:.55,band:.05,moss:0,sky:0x9ad8f0,rainc:0x6a8aa0,day:1300,wp:[.5,.75],wn:['晴れ','霧','スコール'],wt:['空が晴れてきた','海霧が立ち込めてきた','スコールが降り始めた'],tr:0x7a5a3a,crown:[0x3aa84a,0x5ac85a,0x2a8a5a],alt:[0x3aa84a,0x5ac85a,0x2a8a5a],pu:0,cap:[0xff7a8a,0xffb04a,0xff5acf],rock:[0xb8b09a,0x6a8a9a],nt:60,nm:50,k:3.3,cg:'sph',cs:[1.9,.4,1.9],th:1.1,pg:'cone',capS:1.4,capW:.6,lift:.5,stm:.3,capE:0x6a1a3a,lm:'coral',lmn:10,fk:1.1,drift:{dx:.5,dy:.8,col:0xcff8ff,n:300,s:.14},haz:null,hd:0,hab:'島と浅瀬',lc:0x3affd8,cave:'cavern',grav:.85,
  bn:'深海の巨獣',bc:0x1a4a6a,b1u:'ice',bosses:[BS('大渦の主',0x2a5a8a,0x7ad8ff,0x9aefff,'fin','regen','渦の核'),BS('深海の主',0x0a2a4a,0x2affc8,0x6affd8,'fang','thunder','深海の眼')],
  sp:[S3('ラグーンホッパー',0x9ad8e8,0x2a8ac8,0x222222,'潮の角',1.2,.9),S3('シェルバック',0x4a6a8a,0xe8d8b8,0xffe8aa,'貝殻の棘',.9,1.3),S3('リーフファング',0x1a4a5a,0x3affc8,0x6affd8,'深海の牙',1,1)],pl:[['ice','regen'],['rock','poison'],['thunder','blink']]}),
 venom:NP({n:'ヴェノム',sd:505,a:.8,p1:.5,p2:2.8,p3:1.7,rg:.3,off:2.5,wl:-.8,wcol:0x6aff2a,wem:0x2aff00,wei:.35,wop:.85,wdmg:3,h:.3,s:.4,l:.22,band:.05,moss:0,sky:0x5a7a3a,rainc:0x4a5a3a,day:1400,wp:[.5,.8],wn:['晴れ','毒霧','酸性雨'],wt:['空が晴れてきた','毒霧が立ち込めてきた','酸性雨が降り始めた'],tr:0x3a3a24,crown:[0x7a9a2a,0x9ab03a,0x5a7a3a],alt:[0xb04aff,0x8a2aff,0xd06aff],pu:.35,cap:[0xb04aff,0x9aff3a,0xff6aff],rock:[0x4a5a3a,0x6a4a5a],nt:70,nm:60,k:3.9,cg:'ico',cs:[1.7,.9,1.7],th:.9,pg:'sph',capS:.5,capW:1.2,lift:0,stm:1,capE:0x3a1a5a,lm:'bloat',lmn:10,fk:.75,drift:{dx:1.2,dy:.6,col:0xb8ff6a,n:380,s:.2},haz:'toxic',hd:1,hab:'毒の沼地',lc:0x9aff3a,cave:'rooms',
@@ -139,14 +139,15 @@ if(!WORLD.d)await showStory();
 
 /* ---------- 固定シード(毎回同じ地形) ---------- */
 const SEED=20261205;
+const W2=420,WK=W2/115,WL=W2-17,AK=8,AKN=5,AKA=4,BHX=Math.round(5*WK),BHZ=Math.round(-13*WK),GMc=new Map(),GM=(k,f)=>{let g=GMc.get(k);if(!g){g=f();GMc.set(k,g)}return g};
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=mulberry(SEED+CUR.sd);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const $=s=>document.querySelector(s);
 /* 地形の高さ関数(スポーン付近は平ら、外周は山になる) */
-function Hr(x,z){const r=Math.hypot(x,z);let h=CUR.a*(3.2*Math.sin(x*.04+CUR.p1)*Math.cos(z*.05+CUR.p2)+1.5*Math.sin(x*.11+z*.09+CUR.p3)+.7*Math.sin(z*.2-x*.13))+CUR.rg*(1.2-2.4*Math.abs(Math.sin(x*.07+z*.035+CUR.p3)));h*=sm(8,30,r);h-=CUR.off*sm(20,45,r);return h+Math.pow(Math.max(0,r-82),1.4)*.12}
-const SET=(()=>{let b=[40,40,Hr(40,40)],bv=1e9;for(let a=0;a<360;a+=15)for(let r=40;r<=75;r+=5){const x=Math.cos(a*.01745)*r,z=Math.sin(a*.01745)*r,h0=Hr(x,z);let mn=h0,mx=h0;for(let i=0;i<8;i++){const h=Hr(x+Math.cos(i*.785)*14,z+Math.sin(i*.785)*14);mn=Math.min(mn,h);mx=Math.max(mx,h)}if(mn>CUR.wl+.5&&mx-mn<bv){bv=mx-mn;b=[x,z,h0]}}return b})();
+function Hr(x,z){const r=Math.hypot(x,z);let h=CUR.a*(3.2*Math.sin(x*.04+CUR.p1)*Math.cos(z*.05+CUR.p2)+1.5*Math.sin(x*.11+z*.09+CUR.p3)+.7*Math.sin(z*.2-x*.13))+CUR.rg*(1.2-2.4*Math.abs(Math.sin(x*.07+z*.035+CUR.p3)));h*=sm(8,30,r);h-=CUR.off*sm(20,45,r);return h+Math.pow(Math.max(0,r-(W2-33)),1.4)*.12}
+const SET=(()=>{let b=[40,40,Hr(40,40)],bv=1e9;for(let a=0;a<360;a+=15)for(let r=50;r<=W2*.6;r+=25){const x=Math.cos(a*.01745)*r,z=Math.sin(a*.01745)*r,h0=Hr(x,z);let mn=h0,mx=h0;for(let i=0;i<8;i++){const h=Hr(x+Math.cos(i*.785)*14,z+Math.sin(i*.785)*14);mn=Math.min(mn,h);mx=Math.max(mx,h)}if(mn>CUR.wl+.5&&mx-mn<bv){bv=mx-mn;b=[x,z,h0]}}return b})();
 const SX=SET[0],SZ=SET[1],SY=SET[2];
 function H(x,z){const h=Hr(x,z),d=Math.hypot(x-SX,z-SZ);return h+(SY-h)*(1-sm(14,24,d))}
 /* ---------- シーン(霧の森+光) ---------- */
@@ -158,26 +159,29 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWid
 const hemi=new THREE.HemisphereLight(0xcff5d8,0x3d5a3a,1.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe2a8,2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:140});scene.add(sun,sun.target);
-/* 地形メッシュ(頂点カラーで草地と紫の苔) */
-const tg=new THREE.PlaneGeometry(230,230,110,110);tg.rotateX(-Math.PI/2);
-{const p=tg.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
-for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);const n=Math.sin(x*.35)*Math.sin(z*.31)*.5+.5;
+/* 地形メッシュ: チャンク分割(近くだけ描画)。法線は解析的に求めて継ぎ目を防ぐ */
+const CH=105,NCH=Math.ceil(2*W2/CH),terrM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}),chunkObjs=[];
+{const seg=36,c=new THREE.Color();for(let iz=0;iz<NCH;iz++)for(let ix=0;ix<NCH;ix++){const x0=-W2+ix*CH,z0=-W2+iz*CH,tg=new THREE.PlaneGeometry(CH,CH,seg,seg);tg.rotateX(-Math.PI/2);tg.translate(x0+CH/2,0,z0+CH/2);
+const p=tg.attributes.position,col=new Float32Array(p.count*3),nm=new Float32Array(p.count*3);
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);const e=1.4,hx=H(x+e,z)-H(x-e,z),hz=H(x,z+e)-H(x,z-e),l=Math.hypot(hx,2*e,hz);nm[i*3]=-hx/l;nm[i*3+1]=2*e/l;nm[i*3+2]=-hz/l;
+const n=Math.sin(x*.35)*Math.sin(z*.31)*.5+.5;
 if(CUR.moss&&Math.sin(x*.07)*Math.sin(z*.06)>.55)c.setHSL(.76,.38,.3+n*.1);else c.setHSL(CUR.h+n*.07,CUR.s,CUR.l+n*.14+clamp(h*.012,0,.1)+CUR.band*Math.sin(h*2.2));
 col.set([c.r,c.g,c.b],i*3)}
-tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.computeVertexNormals()}
-const ground=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;scene.add(ground);
+tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setAttribute('normal',new THREE.BufferAttribute(nm,3));const m=new THREE.Mesh(tg,terrM);m.receiveShadow=true;m.userData.c=[x0+CH/2,z0+CH/2];m.userData.r=CH*.75;scene.add(m);chunkObjs.push(m)}}
+
 /* ---------- 植物・キノコ・岩(InstancedMeshで軽量化) ---------- */
 const cols=[],SURF=[];const lists={trunk:[],crown:[],stem:[],cap:[],rock:[]};
-const spot=()=>{for(;;){const x=(R()-.5)*190,z=(R()-.5)*190,r=Math.hypot(x,z);if(r>12&&r<90&&Math.hypot(x-5,z+13)>6&&Math.hypot(x-SX,z-SZ)>20&&H(x,z)>CUR.wl+.4)return[x,z]}};
-for(let i=0;i<CUR.nt;i++){const[x,z]=spot(),y=H(x,z),h=(4+R()*6)*CUR.th,w=.7+R()*.7,pu=R()<CUR.pu,k=1.6+R()*1.6;
+const spot=()=>{for(;;){const x=(R()-.5)*(2*W2-30),z=(R()-.5)*(2*W2-30),r=Math.hypot(x,z);if(r>12&&r<W2-25&&Math.hypot(x-BHX,z-BHZ)>6&&Math.hypot(x-SX,z-SZ)>20&&H(x,z)>CUR.wl+.4)return[x,z]}};
+for(let i=0;i<Math.round(CUR.nt*AK);i++){const[x,z]=spot(),y=H(x,z),h=(4+R()*6)*CUR.th,w=.7+R()*.7,pu=R()<CUR.pu,k=1.6+R()*1.6;
 lists.trunk.push({x,y,z,sx:w,sy:h,sz:w,c:CUR.tr});
 lists.crown.push({x,y:y+h+.3,z,sx:k*CUR.cs[0],sy:k*CUR.cs[1],sz:k*CUR.cs[2],c:(pu?CUR.alt:CUR.crown)[i%3]});{const tp=y+h+.3+k*CUR.cs[1]*.7;cols.push([x,z,.5*w+.2,tp]);SURF.push({k:'d',x,z,r:k*CUR.cs[0]*.6,top:tp})}}
-for(let i=0;i<CUR.nm;i++){const[x,z]=spot(),y=H(x,z),h=2+R()*4,k=1.2+R()*1.3;
+for(let i=0;i<Math.round(CUR.nm*AK);i++){const[x,z]=spot(),y=H(x,z),h=2+R()*4,k=1.2+R()*1.3;
 lists.stem.push({x,y,z,sx:1,sy:h*CUR.stm,sz:1,c:0xd9b98a});lists.cap.push({x,y:y+h*CUR.stm+CUR.lift*k,z,sx:k*CUR.capW,sy:k*CUR.capS,sz:k*CUR.capW,c:CUR.cap[i%3]});{const tp=y+h*CUR.stm+CUR.lift*k+k*CUR.capS*.8;cols.push([x,z,.5,tp]);SURF.push({k:'d',x,z,r:k*CUR.capW*.8,top:tp})}}
-for(let i=0;i<80;i++){const[x,z]=spot(),s=.4+R()*1.1;lists.rock.push({x,y:H(x,z)+s*.3,z,sx:s,sy:s*.7,sz:s,ry:R()*6,c:i%5?CUR.rock[0]:CUR.rock[1]});{const tp=H(x,z)+s*.3+s*.65;cols.push([x,z,s*.8,tp]);SURF.push({k:'d',x,z,r:s*.7,top:tp})}}
-function inst(geo,mat,list,shadow){const m=new THREE.InstancedMesh(geo,mat,list.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),C=new THREE.Color();
-list.forEach((o,i)=>{q.setFromEuler(new THREE.Euler(0,o.ry||0,0));m.setMatrixAt(i,M.compose(p.set(o.x,o.y,o.z),q,s.set(o.sx,o.sy,o.sz)));m.setColorAt(i,C.set(o.c))});
-m.castShadow=shadow;m.receiveShadow=true;scene.add(m)}
+for(let i=0;i<80*AK;i++){const[x,z]=spot(),s=.4+R()*1.1;lists.rock.push({x,y:H(x,z)+s*.3,z,sx:s,sy:s*.7,sz:s,ry:R()*6,c:i%5?CUR.rock[0]:CUR.rock[1]});{const tp=H(x,z)+s*.3+s*.65;cols.push([x,z,s*.8,tp]);SURF.push({k:'d',x,z,r:s*.7,top:tp})}}
+function inst(geo,mat,list,shadow){const B=new Map();for(const o of list){const k=Math.floor((o.x+W2)/90)+','+Math.floor((o.z+W2)/90);if(!B.has(k))B.set(k,[]);B.get(k).push(o)}
+for(const[k,arr]of B){const m=new THREE.InstancedMesh(geo,mat,arr.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),C=new THREE.Color();
+arr.forEach((o,i)=>{q.setFromEuler(new THREE.Euler(0,o.ry||0,0));m.setMatrixAt(i,M.compose(p.set(o.x,o.y,o.z),q,s.set(o.sx,o.sy,o.sz)));m.setColorAt(i,C.set(o.c))});
+const[a,b]=k.split(',').map(Number);m.userData.c=[-W2+(a+.5)*90,-W2+(b+.5)*90];m.userData.r=70;m.castShadow=shadow;m.receiveShadow=true;scene.add(m);chunkObjs.push(m)}}
 const std=o=>new THREE.MeshStandardMaterial({roughness:.9,...o});
 inst(new THREE.CylinderGeometry(.3,.45,1,7).translate(0,.5,0),std({}),lists.trunk,true);
 inst(geo(CUR.cg),std({}),lists.crown,true);
@@ -185,7 +189,7 @@ inst(new THREE.CylinderGeometry(.18,.28,1,8).translate(0,.5,0),std({}),lists.ste
 const capMat=std({emissive:CUR.capE,roughness:.6});inst(geo(CUR.pg),capMat,lists.cap,true);
 inst(new THREE.DodecahedronGeometry(1,0),std({}),lists.rock,true);
 /* 惑星の地形ランドマーク */
-for(let i=0;i<CUR.lmn;i++){const[x,z]=spot(),y=H(x,z),K=CUR.lm,mt=(g,c,em)=>new THREE.Mesh(g,std({color:c,roughness:.9,emissive:em||0x000000,emissiveIntensity:em?.8:0}));let m;
+for(let i=0;i<Math.round(CUR.lmn*AK*.7);i++){const[x,z]=spot(),y=H(x,z),K=CUR.lm,mt=(g,c,em)=>new THREE.Mesh(g,std({color:c,roughness:.9,emissive:em||0x000000,emissiveIntensity:em?.8:0}));let m;
 if(K==='mesa'){const r=3+R()*3,hh=5+R()*5;m=mt(new THREE.CylinderGeometry(r*.9,r*1.15,hh,10),CUR.rock[i%2]);m.position.set(x,y+hh/2-.5,z);cols.push([x,z,r*1.1,y+hh-.5]);SURF.push({k:'d',x,z,r:r*.85,top:y+hh-.5})}
 else if(K==='spire'){const r=.8+R()*1.2,hh=4+R()*7;m=mt(new THREE.ConeGeometry(r,hh,6),0x9fd8ff,0x2a6aff);m.position.set(x,y+hh/2-.3,z);cols.push([x,z,r*.8])}
 else if(K==='volcano'){const r=4+R()*3,hh=8+R()*8;m=mt(new THREE.ConeGeometry(r,hh,9),0x2a1a14);m.position.set(x,y+hh/2-.5,z);const t=new THREE.Mesh(new THREE.ConeGeometry(r*.25,hh*.15,8),new THREE.MeshBasicMaterial({color:0xff5a1a}));t.position.set(0,hh/2,0);m.add(t);cols.push([x,z,r*.8])}
@@ -195,11 +199,10 @@ else if(K==='cspire'){const r=.6+R()*1.2,hh=5+R()*9;m=mt(new THREE.ConeGeometry(
 else if(K==='rod'){const hh=12+R()*10;m=mt(new THREE.CylinderGeometry(.12,.25,hh,6),0x3a3a44);m.position.set(x,y+hh/2,z);const t=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshBasicMaterial({color:0xffee6a}));t.position.set(0,hh/2,0);m.add(t);cols.push([x,z,.5])}
 else if(K==='pillar'){const r=1+R()*.6,hh=3+R()*6;m=mt(new THREE.CylinderGeometry(r*.85,r,hh,10),CUR.rock[i%2]);m.position.set(x,y+hh/2-.3,z);const tp=y+hh-.3;cols.push([x,z,r,tp]);SURF.push({k:'d',x,z,r:r*.8,top:tp})}
 else{const r=2+R()*2,hh=8+R()*8;m=mt(new THREE.SphereGeometry(r,12,8),CUR.crown[i%3],CUR.crown[i%3]);m.scale.y=.4;m.position.set(x,y+hh,z);SURF.push({k:'d',x,z,r:r*.8,top:y+hh+r*.4})}
-m.castShadow=true;scene.add(m)}
+m.castShadow=true;m.userData.c=[x,z];m.userData.r=14;scene.add(m);chunkObjs.push(m)}
 /* 漂う光の胞子 */
-const sp=new Float32Array(450*3);for(let i=0;i<450;i++){const x=(R()-.5)*180,z=(R()-.5)*180;sp.set([x,H(x,z)+1+R()*6,z],i*3)}
-const spg=new THREE.BufferGeometry();spg.setAttribute('position',new THREE.BufferAttribute(sp,3));
-const spores=new THREE.Points(spg,new THREE.PointsMaterial({color:0xfff0a0,size:.28,transparent:true,opacity:.75,depthWrite:false}));scene.add(spores);
+const spg=new THREE.BufferGeometry();spg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(450*3),3));
+const spores=new THREE.Points(spg,new THREE.PointsMaterial({color:0xfff0a0,size:.28,transparent:true,opacity:.75,depthWrite:false}));spores.frustumCulled=false;scene.add(spores);
 /* 空のリング惑星(カメラに追従=無限遠) */
 const sky=new THREE.Group();scene.add(sky);
 const pl=new THREE.Mesh(new THREE.SphereGeometry(30,32,20),new THREE.MeshBasicMaterial({color:0xcfe9ff,fog:false}));pl.position.set(-120,80,-200);sky.add(pl);
@@ -240,7 +243,7 @@ if(atkT>0){atkT-=dt;const q=1-atkT/.34;if(atkKind==='m'){aR.sh.rotation.x=-2.4+3
 hips.position.y=.98+Math.abs(Math.sin(ph))*.04*k;torso.rotation.x=.12*k;torso.scale.y=1+Math.sin(now*.002)*.012}
 /* 生物: 凹凸のある皮膚・牙・光る口・棘・尻尾・四脚 */
 const skin=std({color:CUR.bc,roughness:.85}),skinD=std({color:0x252d27,roughness:.9}),bone=std({color:0xd8d0b8,roughness:.5}),glow=std({color:0x8a3cff,emissive:0x9b3cff,emissiveIntensity:2.2}),eyeM=std({color:0xffa030,emissive:0xff7a10,emissiveIntensity:1.5}),spineM=std({color:0x3b2a55,emissive:0x5a1fa0,emissiveIntensity:.8});
-const creature=new THREE.Group();scene.add(creature);let CX=5,CZ=-13,CY=H(CX,CZ);const HX=5,HZ=-13;
+const creature=new THREE.Group();scene.add(creature);let CX=BHX,CZ=BHZ,CY=H(CX,CZ);const HX=BHX,HZ=BHZ;
 const shell=add(creature,lump(new THREE.IcosahedronGeometry(1,3),.07,2.5),skin,0,1.9,0);shell.scale.set(1.25,1,1.9);
 add(creature,lump(new THREE.IcosahedronGeometry(1,2),.05,3),skinD,0,1.55,.1).scale.set(1.1,.7,1.7);
 const neck=grp(creature,0,2.3,1.7);neck.rotation.x=.35;add(neck,new THREE.CapsuleGeometry(.55,.7,6,12),skin,0,0,.5).rotation.x=Math.PI/2;
@@ -340,7 +343,7 @@ herb:{name:'ルミナ草',xp:6,min:1,max:4,rare:['夜光の種',.04],mk(){const 
 log:{name:'エデン材',xp:8,min:1,max:3,rare:null,mk(){const m=new THREE.Mesh(gL,mL);m.rotation.y=Math.random()*3;m.castShadow=true;return m}}};
 function addNode(T,x,z,o={}){const m=T.mk();m.position.set(x,o.y!==undefined?o.y:H(x,z),z);scene.add(m);const n={T,m,x,z,alive:true,q:rollQ(o.qb||0),rs:0,...o};nodes.push(n);return n}
 const spot2=min=>{for(;;){const[x,z]=spot();if(Math.hypot(x,z)>min)return[x,z]}};
-for(const[k,c]of[['crystal',25],['herb',45],['log',18]])for(let i=0;i<c;i++){const[x,z]=spot2(10);addNode(TY[k],x,z)}
+for(const[k,c]of[['crystal',25],['herb',45],['log',18]])for(let i=0;i<c*AKN;i++){const[x,z]=spot2(10);addNode(TY[k],x,z)}
 function spawnCarcass(sp,x,z){const drops=sp.drops.map(([n,a,b])=>[n,a+Math.floor(Math.random()*(b-a+1))]).filter(d=>d[1]>0);
 const mk=()=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),std({color:sp.body,roughness:1}));b.position.y=.2;b.scale.set(.6*sp.s,.25*sp.s,sp.s);g.add(b);return g};
 addNode({name:sp.n+'の死骸',xp:10,rare:sp.rare,mk},x,z,{bio:true,drops,exp:Tt+90,y:x>1500?0:undefined})}
@@ -356,15 +359,15 @@ const SP0=[
 {n:'ダスクファング',kind:'hos',cnt:5,s:.95,h:.8,hp:50,body:0x2a2330,acc:0x8a3cff,eye:0xb060ff,fang:1,spd:5.5,drops:[['肉塊',1,2],['鋭い牙',1,2]],rare:['闇の爪',.08]}];
 const SP=PLANET==='eden'?SP0:SP0.map((b,i)=>({...b,...CUR.sp[i],hp:Math.round(b.hp*CUR.k),dmg:Math.round((b.dmg||7)*CUR.k)}));
 function makeAnimal(sp,x,z){const g=new THREE.Group(),s=sp.s,h=sp.h*s*(sp.lg||1),m=std({color:sp.body,roughness:.8}),ma=std({color:sp.acc,roughness:.6}),me=std({color:sp.eye,emissive:sp.eye,emissiveIntensity:.8});
-add(g,new THREE.SphereGeometry(1,14,10),m,0,h,0).scale.set(.45*s*(sp.bw||1),.4*s*(sp.bw||1),.85*s);
-const hd=grp(g,0,h+.35*s,.95*s);add(hd,new THREE.SphereGeometry(1,12,10),m).scale.set(.22*s,.2*s,.3*s);
-for(const sd of[-1,1]){add(hd,new THREE.SphereGeometry(.05*s,8,6),me,sd*.15*s,.05*s,.2*s);if(sp.horn)add(hd,new THREE.ConeGeometry(.04*s,.4*s,5),ma,sd*.1*s,.3*s,-.02*s).rotation.z=-sd*.3;if(sp.fang)add(hd,new THREE.ConeGeometry(.025*s,.12*s,5),std({color:0xe8e0cc}),sd*.08*s,-.17*s,.28*s).rotation.x=Math.PI}
-if(sp.fin)for(let i=0;i<6;i++)add(g,new THREE.ConeGeometry(.07*s,.35*s,5),ma,0,h+.4*s,(.5-i*.18)*s);
-add(g,new THREE.ConeGeometry(.07*s,.6*s,6),m,0,h,-.95*s).rotation.x=-1.9;
-const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>{const l=grp(g,a*.28*s,h*.75,b*.5*s);add(l,new THREE.CapsuleGeometry(.07*s,h*.5,4,8),m,0,-h*.4,0);return l});
+add(g,GM(`SphereGeometry|${[1,14,10]}`,()=>new THREE.SphereGeometry(1,14,10)),m,0,h,0).scale.set(.45*s*(sp.bw||1),.4*s*(sp.bw||1),.85*s);
+const hd=grp(g,0,h+.35*s,.95*s);add(hd,GM(`SphereGeometry|${[1,12,10]}`,()=>new THREE.SphereGeometry(1,12,10)),m).scale.set(.22*s,.2*s,.3*s);
+for(const sd of[-1,1]){add(hd,GM(`SphereGeometry|${[.05*s,8,6]}`,()=>new THREE.SphereGeometry(.05*s,8,6)),me,sd*.15*s,.05*s,.2*s);if(sp.horn)add(hd,GM(`ConeGeometry|${[.04*s,.4*s,5]}`,()=>new THREE.ConeGeometry(.04*s,.4*s,5)),ma,sd*.1*s,.3*s,-.02*s).rotation.z=-sd*.3;if(sp.fang)add(hd,GM(`ConeGeometry|${[.025*s,.12*s,5]}`,()=>new THREE.ConeGeometry(.025*s,.12*s,5)),std({color:0xe8e0cc}),sd*.08*s,-.17*s,.28*s).rotation.x=Math.PI}
+if(sp.fin)for(let i=0;i<6;i++)add(g,GM(`ConeGeometry|${[.07*s,.35*s,5]}`,()=>new THREE.ConeGeometry(.07*s,.35*s,5)),ma,0,h+.4*s,(.5-i*.18)*s);
+add(g,GM(`ConeGeometry|${[.07*s,.6*s,6]}`,()=>new THREE.ConeGeometry(.07*s,.6*s,6)),m,0,h,-.95*s).rotation.x=-1.9;
+const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>{const l=grp(g,a*.28*s,h*.75,b*.5*s);add(l,GM(`CapsuleGeometry|${[.07*s,h*.5,4,8]}`,()=>new THREE.CapsuleGeometry(.07*s,h*.5,4,8)),m,0,-h*.4,0);return l});
 g.position.set(x,sp.cave?0:H(x,z),z);scene.add(g);
 return{g,sp,hp:sp.hp,home:[x,z],legs,ph:Math.random()*6,wt:Math.random()*4,tx:x,tz:z,walk:false,yaw:Math.random()*6,dead:0,rs:0,atk:0,aggro:false}}
-const animals=[];for(const sp of SP)for(let i=0;i<sp.cnt;i++){const[x,z]=spot2(sp.kind==='hos'?35:14);animals.push(makeAnimal(sp,x,z))}
+const animals=[];for(const sp of SP)for(let i=0;i<sp.cnt*AKA;i++){const[x,z]=spot2(sp.kind==='hos'?35:14);animals.push(makeAnimal(sp,x,z))}
 function hitAnimal(){let b=null,bd=4.2;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
 for(const a of animals){if(a.dead)continue;const dx=a.g.position.x-PP.x,dz=a.g.position.z-PP.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.3){b=a;bd=d}}
 if(!b)return false;const dm=Math.round(wAtk()*evo.melee*(1+.02*(ST.str-10))*(.85+Math.random()*.3));b.hp-=dm;b.aggro=true;popDmg(b.g.position,dm,1.2);
@@ -372,6 +375,7 @@ if(b.hp<=0)killAnimal(b)
 else toast(`${b.sp.n} HP ${Math.round(b.hp/b.sp.hp*100)}%`);return true}
 function updateAnimals(dt){for(const a of animals){const g=a.g,p=g.position,k=a.sp.kind;
 if(a.dead){if(Tt>a.rs){a.dead=0;a.hp=a.sp.hp;a.aggro=false;g.visible=true;p.set(a.home[0],a.cave?0:H(a.home[0],a.home[1]),a.home[1])}continue}
+if((PP.x-p.x)**2+(PP.z-p.z)**2>28900&&!a.aggro){g.visible=false;continue}g.visible=true;
 if(a.sp.boss&&a.hp<a.sp.hp)a.hp=Math.min(a.sp.hp,a.hp+dt*(a.aggro?1:8));
 a.px=p.x;a.pz=p.z;const dx=PP.x-p.x,dz=PP.z-p.z,d=Math.hypot(dx,dz)||1;let sx=0,sz=0,v=0;if(d>=40)a.aggro=false;
 const th=k==='herb'?threat(a):null;if(k==='herb'&&(d<9||th)){const fx=th?p.x-th.g.position.x:-dx,fz=th?p.z-th.g.position.z:-dz,fd=Math.hypot(fx,fz)||1;sx=fx/fd;sz=fz/fd;v=a.sp.flee||6}
@@ -381,7 +385,7 @@ else{a.wt-=dt;if(a.wt<=0){a.wt=3+Math.random()*5;const r=Math.random()*10,an=Mat
 const ex=a.tx-p.x,ez=a.tz-p.z,ed=Math.hypot(ex,ez);if(a.walk&&ed>.8){sx=ex/ed;sz=ez/ed;v=a.sp.spd*.5}}
 if(v>0){p.x+=sx*v*dt;p.z+=sz*v*dt;let da=Math.atan2(sx,sz)-a.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));a.yaw+=da*Math.min(1,dt*6)}
 for(const[cx,cz,r]of cols){const ox=p.x-cx,oz=p.z-cz,od=Math.hypot(ox,oz),m=r+.5;if(od<m&&od>1e-4){p.x=cx+ox/od*m;p.z=cz+oz/od*m}}
-const rr=Math.hypot(p.x,p.z);if(a.cave&&caveSolid(p.x,p.z,.45)){p.x=a.px;p.z=a.pz;a.wt=0}if(!a.cave&&rr>95){p.x*=95/rr;p.z*=95/rr}if(k==="hos"&&!a.cave){const sx=p.x-SX,sz=p.z-SZ,sd=Math.hypot(sx,sz)||1;if(sd<17){p.x=SX+sx/sd*17;p.z=SZ+sz/sd*17}}
+const rr=Math.hypot(p.x,p.z);if(a.cave&&caveSolid(p.x,p.z,.45)){p.x=a.px;p.z=a.pz;a.wt=0}if(!a.cave&&rr>W2-20){p.x*=(W2-20)/rr;p.z*=(W2-20)/rr}if(k==="hos"&&!a.cave){const sx=p.x-SX,sz=p.z-SZ,sd=Math.hypot(sx,sz)||1;if(sd<17){p.x=SX+sx/sd*17;p.z=SZ+sz/sd*17}}
 p.y=a.cave?0:H(p.x,p.z);g.rotation.y=a.yaw;a.ph+=dt*v*2.2;const sw=Math.sin(a.ph)*.6*Math.min(1,v/3);a.legs[0].rotation.x=a.legs[3].rotation.x=sw;a.legs[1].rotation.x=a.legs[2].rotation.x=-sw}}
 function updateWorld(dt,now){Tt+=dt;updateAnimals(dt);dexTick(dt);abTick(dt);shipTick(dt);baseTick(dt);buildTick();
 if(cHp<=0&&!beastDone){beastDone=true;if(!bossDone[BNAME]){bossDone[BNAME]=1;learn(CUR.b1u);toast('固有能力を獲得した')}gainXp(400);bossRs=Tt+1800;save();spawnCarcass({n:BNAME,body:CUR.bc,s:1.8,drops:[['巨獣の肉',2,4],['巨大な牙',1,2],['外骨格片',1,3]],rare:['紫核',.12]},CX+2.8,CZ)}
@@ -439,7 +443,7 @@ energy-=a.en;cdT[id]=Tt+a.cd;hud();atkStart('c');sfx('cast');const cp=Math.cos(p
 if(a.t==='proj'){const o=new THREE.Mesh(fxG,new THREE.MeshBasicMaterial({color:a.col}));o.position.set(PP.x,PP.y+1.4,PP.z).addScaledVector(dir,.8);scene.add(o);shots.push({o,v:dir.multiplyScalar(a.spd),life:1.6,dm:a.dmg*m})}
 else if(a.t==='aoe'){const r=a.r*(1+(m-1)*.5);fxRing(PP.x,PP.y,PP.z,r,a.col);aoeHit(r,a.dmg*m)}
 else if(a.t==='heal'){healT=4;fxRing(PP.x,PP.y,PP.z,2,0x7affb0)}
-else{fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff);PP.x-=Math.sin(yaw)*12;PP.z-=Math.cos(yaw)*12;const rr=Math.hypot(PP.x,PP.z);if(rr>98){PP.x*=98/rr;PP.z*=98/rr}fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff)}}
+else{fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff);PP.x-=Math.sin(yaw)*12;PP.z-=Math.cos(yaw)*12;const rr=Math.hypot(PP.x,PP.z);if(rr>WL){PP.x*=WL/rr;PP.z*=WL/rr}fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff)}}
 function abTick(dt){if(healT>0){healT-=dt;hp=Math.min(maxHp,hp+10*(1+.25*Math.floor(((owned.regen||{}).lv||1)/10))*dt)}
 for(let i=shots.length-1;i>=0;i--){const s=shots[i],p=s.o.position;p.addScaledVector(s.v,dt);s.life-=dt;let hit=false;
 for(const a of animals){if(a.dead)continue;if(Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<1.4&&Math.abs(a.g.position.y+.8-p.y)<1.6){dmgAnimal(a,Math.round(s.dm*(.9+Math.random()*.2)));hit=true;break}}
@@ -711,13 +715,14 @@ const haveAll=n=>have(n)+(sto[n]||[]).reduce((a,b)=>a+b,0);
 function takeAny(n,c){for(const src of[inv,sto]){const a=src[n];if(!a)continue;for(let i=0;i<5&&c>0;i++){const t=Math.min(a[i],c);a[i]-=t;c-=t}}}
 window.doTech=id=>{const t=TECH.find(x=>x.id===id);if(techDone[id]||!t.cost.every(([n,c])=>haveAll(n)>=c))return;t.cost.forEach(([n,c])=>takeAny(n,c));techDone[id]=1;toast(t.n+' 研究完了');gainXp(50);renderSh();if(invOpen)renderInv()};
 /* 着陸地点マップ: 地形の傾斜・障害物・危険生物を判定し、宇宙船が実際に飛行して自動着陸 */
-const mapCv=document.createElement('canvas');mapCv.width=mapCv.height=230;mapCv.style.cssText='width:100%;max-width:300px;border:1px solid #356;touch-action:none';
-const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=115;{const c=mapBase.getContext('2d'),im=c.createImageData(115,115);for(let j=0;j<115;j++)for(let i=0;i<115;i++){const h=H((i/115-.5)*230,(j/115-.5)*230);im.data.set([40,clamp(110+h*9,50,235),80,255],(j*115+i)*4)}c.putImageData(im,0,0)}
-function drawMap(){const c=mapCv.getContext('2d');c.drawImage(mapBase,0,0,230,230);c.strokeStyle='#ffffff55';c.beginPath();c.arc(115,115,88,0,6.283);c.stroke();
-c.fillStyle='#ffd24a';c.fillRect(SX+115-5,SZ+115-5,10,10);c.fillStyle='#000';c.font='9px sans-serif';c.fillText('集',SX+115-4,SZ+115+3);c.fillStyle='#7ff0e0';c.fillRect(shipPos.x+115-4,shipPos.z+115-4,8,8);if(!inShip){c.fillStyle='#f0c878';c.beginPath();c.arc(PP.x+115,PP.z+115,3,0,6.283);c.fill()}
-if(site){c.strokeStyle=site.ok?'#9aff9a':'#ff7a7a';c.lineWidth=2;c.beginPath();c.arc(site.x+115,site.z+115,6,0,6.283);c.stroke();c.lineWidth=1}}
-mapCv.onpointerdown=e=>{const r=mapCv.getBoundingClientRect();site=checkSite((e.clientX-r.left)/r.width*230-115,(e.clientY-r.top)/r.height*230-115);renderSh()};
-function checkSite(x,z){let m='';if(Math.hypot(x,z)>88)m='マップ外縁には着陸できません';else if(Math.hypot(x-SX,z-SZ)<18)m='集落の敷地には着陸できません';else if(H(x,z)<CUR.wl+.5)m='水や溶岩の上には着陸できません';else{const hs=[H(x,z),H(x+5,z),H(x-5,z),H(x,z+5),H(x,z-5)];
+const mapCv=document.createElement('canvas');mapCv.width=mapCv.height=W2;mapCv.style.cssText='width:100%;max-width:300px;border:1px solid #356;touch-action:none';
+const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=W2;{const c=mapBase.getContext('2d'),im=c.createImageData(W2,W2);for(let j=0;j<W2;j++)for(let i=0;i<W2;i++){const h=H((i/W2-.5)*2*W2,(j/W2-.5)*2*W2);im.data.set([40,clamp(110+h*9,50,235),80,255],(j*W2+i)*4)}c.putImageData(im,0,0)}
+function drawMap(){const c=mapCv.getContext('2d'),u=mapCv.width/(2*W2),P=(x,z)=>[(x+W2)*u,(z+W2)*u];c.drawImage(mapBase,0,0,mapCv.width,mapCv.width);c.strokeStyle='#ffffff55';c.beginPath();c.arc(W2*u,W2*u,(W2-27)*u,0,6.283);c.stroke();
+let[x,y]=P(SX,SZ);c.fillStyle='#ffd24a';c.fillRect(x-5,y-5,10,10);c.fillStyle='#000';c.font='9px sans-serif';c.fillText('集',x-4,y+3);
+[x,y]=P(shipPos.x,shipPos.z);c.fillStyle='#7ff0e0';c.fillRect(x-4,y-4,8,8);if(!inShip){[x,y]=P(PP.x,PP.z);c.fillStyle='#f0c878';c.beginPath();c.arc(x,y,3,0,6.283);c.fill()}
+if(site){[x,y]=P(site.x,site.z);c.strokeStyle=site.ok?'#9aff9a':'#ff7a7a';c.lineWidth=2;c.beginPath();c.arc(x,y,6,0,6.283);c.stroke();c.lineWidth=1}}
+mapCv.onpointerdown=e=>{const r=mapCv.getBoundingClientRect();site=checkSite((e.clientX-r.left)/r.width*2*W2-W2,(e.clientY-r.top)/r.height*2*W2-W2);renderSh()};
+function checkSite(x,z){let m='';if(Math.hypot(x,z)>W2-27)m='マップ外縁には着陸できません';else if(Math.hypot(x-SX,z-SZ)<18)m='集落の敷地には着陸できません';else if(H(x,z)<CUR.wl+.5)m='水や溶岩の上には着陸できません';else{const hs=[H(x,z),H(x+5,z),H(x-5,z),H(x,z+5),H(x,z-5)];
 if(Math.max(...hs)-Math.min(...hs)>2.2)m='傾斜が大きく着陸できません';else if(cols.some(c=>c!==shipCol&&Math.hypot(c[0]-x,c[1]-z)<c[2]+4))m='障害物が近く着陸できません';
 else if(animals.some(a=>!a.dead&&a.sp.kind==='hos'&&Math.hypot(a.g.position.x-x,a.g.position.z-z)<12)||(cHp>0&&Math.hypot(CX-x,CZ-z)<18))m='危険な生物が近くにいます'}
 return{x,z,ok:!m,msg:m||'着陸可能'}}
@@ -777,7 +782,7 @@ function snap(t,x,z){if(t==='floor'||t==='roof'||t==='stair'||t==='gable')return
 if(t==='wall'||t==='door'||t==='window'||t==='fence')return brot?[Math.round((x-2)/4)*4+2,Math.round(z/4)*4]:[Math.round(x/4)*4,Math.round((z-2)/4)*4+2];
 if(t==='pillar')return[Math.round((x-2)/4)*4+2,Math.round((z-2)/4)*4+2];return[Math.round(x),Math.round(z)]}
 const pkey=(t,x,z)=>{const c=({door:'wall',window:'wall',fence:'wall',gable:'roof'})[t]||t;return `${c}|${x}|${z}|${(c==='wall'||t==='stair')?brot:0}|${!BP[t].st?0:blv}`};
-function chk(t,x,z){const d=BP[t];if(occ.has(pkey(t,x,z)))return{msg:'すでに設置されています'};if(Math.hypot(x,z)>90)return{msg:'外周には設置できません'};
+function chk(t,x,z){const d=BP[t];if(occ.has(pkey(t,x,z)))return{msg:'すでに設置されています'};if(Math.hypot(x,z)>W2-25)return{msg:'外周には設置できません'};
 if(d.bp&&!bpOwned[d.bp])return{msg:'設計図が必要です(建材商で購入)'};if(d.tech&&!techDone[d.tech])return{msg:'研究が必要です(宇宙船の研究端末)'};if(!costOf(t).every(([n,c])=>have(n)>=c))return{msg:'素材が足りません'};
 if(!d.st){if(pieces.some(p=>!p.st&&Math.hypot(p.x-x,p.z-z)<Math.max(.9,(d.r||.8)+(BP[p.t].r||.8))))return{msg:'ほかの設備に近すぎます'};return{ok:1,by:gh(x,z,PP.y+.5)}}
 const hs=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]].map(([a,b])=>H(x+a,z+b)),mx=Math.max(...hs),mn=Math.min(...hs);let near=null,nd=6.5;
@@ -882,7 +887,7 @@ window.travel=id=>{if(flying||id===PLANET)return;if(!DB)return toast('保存が�
 /* 洞窟ダンジョン: 惑星ごとに構造の違う迷宮(自由に出入り可・奥ほど高品質の素材と強い生物) */
 const C0=3000,CS=5,CN=21,CMID=10;
 const dry=(x,z)=>{for(let r=0;r<48;r+=4)for(let a=0;a<6.3;a+=.8){const X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(H(X,Z)>CUR.wl+.8)return[X,Z]}return[x,z]};
-const CE=(()=>{for(const c of[[-62,-24],[24,-66],[58,-38],[-36,60],[68,22]])if(Math.hypot(c[0]-SX,c[1]-SZ)>45&&H(c[0],c[1])>CUR.wl+.8)return c;return dry(40,40)})();let inCave=false;
+const CE=(()=>{for(const c0 of[[-62,-24],[24,-66],[58,-38],[-36,60],[68,22]]){const c=[c0[0]*WK,c0[1]*WK];if(Math.hypot(c[0]-SX,c[1]-SZ)>45&&H(c[0],c[1])>CUR.wl+.8)return c}return dry(40*WK,40*WK)})();let inCave=false;
 TY.deep={name:'深層晶石',xp:25,min:1,max:3,rare:['星核結晶',.25],mk:TY.crystal.mk};
 function genCave(style,seed){const R2=mulberry(seed),g=new Uint8Array(CN*CN),at=(i,j)=>j*CN+i,inb=(i,j)=>i>0&&j>0&&i<CN-1&&j<CN-1,op=(i,j)=>{if(inb(i,j))g[at(i,j)]=1};
 const maze=(braid)=>{const st=[[1,1]],vis=new Set(['1,1']);op(1,1);while(st.length){const[x,y]=st[st.length-1],nb=[[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>[x+a,y+b,a,b]).filter(([a,b])=>a>0&&b>0&&a<CN-1&&b<CN-1&&!vis.has(a+','+b));
@@ -936,7 +941,7 @@ const liquid=CUR.wl>-1e8?(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(50
 function liqTick(dt){if(liquid){liquid.visible=!inShip&&!inCave;liquid.position.set(PP.x,CUR.wl,PP.z);if(liquid.visible&&PP.y<CUR.wl-.1&&CUR.wdmg){const d=CUR.wdmg-evo.env-defTotal()*.2-envG();if(d>0){hp-=d*dt;hurt=Math.max(hurt,1);liqT-=dt;if(liqT<=0){liqT=10;toast('危険な液体に浸かっている!早く上がろう')}}}}
 if(CUR.lightning&&wx.rain>.3&&Math.random()<dt*.12){flash=1;setTimeout(()=>sfx('thunder'),400+Math.random()*900)}flash=Math.max(0,flash-dt*2.5)}
 /* 各惑星のボス(残り2体): 固定の縄張り・初回討伐で固有能力・30分で復活 */
-{const cand=[[62,34],[-44,66],[28,-72],[-70,-30],[70,-40],[-20,-72]];let k=0;const okc=c=>Math.hypot(c[0]-SX,c[1]-SZ)>45&&Math.hypot(c[0]-CE[0],c[1]-CE[1])>25;
+{const cand=[[62,34],[-44,66],[28,-72],[-70,-30],[70,-40],[-20,-72]].map(c=>[c[0]*WK,c[1]*WK]);let k=0;const okc=c=>Math.hypot(c[0]-SX,c[1]-SZ)>45&&Math.hypot(c[0]-CE[0],c[1]-CE[1])>25;
 for(const bd of CUR.bosses){while(k<cand.length&&!okc(cand[k]))k++;const[hx,hz]=dry(...(cand[k++]||[45,45]));
 animals.push(makeAnimal({n:bd.n,kind:'hos',boss:1,s:2.3,h:.95,hp:Math.round(450*CUR.k),dmg:Math.round(14*CUR.k),body:bd.body,acc:bd.acc,eye:bd.eye,horn:bd.horn,fang:bd.fang,fin:bd.fin,spd:4.2,xp:400,uniq:bd.uniq,drops:[['巨獣の肉',2,3],['巨大な牙',1,2],['外骨格片',1,2]],rare:bd.rare},hx,hz))}}
 {const dd={herb:['草食','臆病(逃げる)'],neu:['雑食','中立'],hos:['肉食','敵対']},kd=['herb','neu','hos'],hx=c=>'#'+c.toString(16).padStart(6,'0');
@@ -981,11 +986,11 @@ h+=`<div style="margin-top:8px">${B(hudEdit?'配置編集モード: ON':'配置�
 +`<div style="margin-top:6px">${B('ミニマップ表示切替','toggleMini()')} ${B('全体地図','toggleBig()')}</div><div style="margin-top:6px">${B('ストーリーをもう一度見る','showStory()')} ${B('タイトルへ戻る','toTitle()')}</div>`;$('#setp').innerHTML=h}
 function toggleSet(){const w=!setOpen;closeC();setOpen=w;$('#setp').style.display=w?'block':'none';if(w)renderSet()}
 /* マップ: 探索した場所だけ永続的に表示(未探索は暗いまま)。north=上 */
-const expCv=document.createElement('canvas');expCv.width=expCv.height=115;const ectx=expCv.getContext('2d');
-function reveal(){if(inShip||inCave||Math.hypot(PP.x-lastRx,PP.z-lastRz)<3)return;lastRx=PP.x;lastRz=PP.z;ectx.save();ectx.beginPath();ectx.arc((PP.x+115)/2,(PP.z+115)/2,9,0,6.283);ectx.clip();ectx.drawImage(mapBase,0,0);ectx.restore()}
+const expCv=document.createElement('canvas');expCv.width=expCv.height=W2;const expM=new Uint8Array(W2*W2);const ectx=expCv.getContext('2d');
+function reveal(){if(inShip||inCave||Math.hypot(PP.x-lastRx,PP.z-lastRz)<3)return;lastRx=PP.x;lastRz=PP.z;ectx.save();ectx.beginPath();ectx.arc((PP.x+W2)/2,(PP.z+W2)/2,11,0,6.283);ectx.clip();ectx.drawImage(mapBase,0,0);ectx.restore();const ci=Math.floor((PP.x+W2)/2),cj=Math.floor((PP.z+W2)/2);for(let b=-11;b<=11;b++)for(let a=-11;a<=11;a++)if(a*a+b*b<=121){const i=ci+a,j=cj+b;if(i>=0&&j>=0&&i<W2&&j<W2)expM[j*W2+i]=1}}
 function drawMapTo(cv,cx,cz,span){const c=cv.getContext('2d'),W=cv.width,sc=W/span;c.imageSmoothingEnabled=false;c.fillStyle='#07110e';c.fillRect(0,0,W,W);
-c.drawImage(expCv,(cx-span/2+115)/2,(cz-span/2+115)/2,span/2,span/2,0,0,W,W);
-const ed=ectx.getImageData(0,0,115,115).data,seen=(x,z)=>(ed[(Math.floor((z+115)/2)*115+Math.floor((x+115)/2))*4+3]||0)>0,P=(x,z)=>[(x-cx)*sc+W/2,(z-cz)*sc+W/2],hx=v=>'#'+v.toString(16).padStart(6,'0');
+c.drawImage(expCv,(cx-span/2+W2)/2,(cz-span/2+W2)/2,span/2,span/2,0,0,W,W);
+const seen=(x,z)=>{const i=Math.floor((x+W2)/2),j=Math.floor((z+W2)/2);return i>=0&&j>=0&&i<W2&&j<W2&&expM[j*W2+i]>0},P=(x,z)=>[(x-cx)*sc+W/2,(z-cz)*sc+W/2],hx=v=>'#'+v.toString(16).padStart(6,'0');
 for(const a of animals){if(a.sp.boss||a.cave||!dex[a.sp.n])continue;const[x,y]=P(a.home[0],a.home[1]);c.fillStyle=hx(a.sp.body);c.globalAlpha=.16;c.beginPath();c.arc(x,y,10*sc,0,6.283);c.fill()}c.globalAlpha=1;
 for(const n of nodes){if(n.bio||n.x>1500||!n.alive||!seen(n.x,n.z))continue;const[x,y]=P(n.x,n.z);c.fillStyle=({'青晶石':'#4aa0ff','ルミナ草':'#b8ff6a','エデン材':'#c08a5a'})[n.T.name]||'#fff';c.fillRect(x-1.5,y-1.5,3,3)}
 for(const p of pieces){const[x,y]=P(p.x,p.z),sz=p.st?(p.t==='floor'||p.t==='roof'?4*sc:2):5;c.fillStyle=p.st?'#8a8f86':({box:'#d9822b',gen:'#2aff8a',bench:'#ffb04a'})[p.t]||'#2ad0ff';c.fillRect(x-sz/2,y-sz/2,sz,sz)}
@@ -1000,26 +1005,29 @@ function drawMini(){const cv=$('#miniCv');if(inCave){drawCaveMap(cv);$('#miniTxt
 drawMapTo(cv,PP.x,PP.z,90);$('#miniTxt').innerHTML=dest?`目的地 ${Math.round(Math.hypot(dest.x-PP.x,dest.z-PP.z))}m <span id="arr" style="display:inline-block">▲</span>`:'北が上';
 if(dest)$('#arr').style.transform=`rotate(${Math.atan2(dest.x-PP.x,-(dest.z-PP.z))+yaw}rad)`}
 function toggleMini(){miniOn=!miniOn;$('#mini').style.display=miniOn?'block':'none';if(miniOn)drawMini()}
-function toggleBig(){bigOn=!bigOn;$('#bigmap').style.display=bigOn?'block':'none';if(bigOn)(inCave?drawCaveMap($('#bigCv')):drawMapTo($('#bigCv'),0,0,240))}
+function toggleBig(){bigOn=!bigOn;$('#bigmap').style.display=bigOn?'block':'none';if(bigOn)(inCave?drawCaveMap($('#bigCv')):drawMapTo($('#bigCv'),0,0,2*W2+10))}
 /* 徒歩ルート検索(障害物を避けるA*。危険情報は表示しない) */
-function route(sx,sz,gx,gz){const N=115,I=(x,z)=>clamp(Math.floor((z+115)/2),0,N-1)*N+clamp(Math.floor((x+115)/2),0,N-1),bl=new Uint8Array(N*N);
-for(const c of cols){if(Math.abs(c[0])>114||Math.abs(c[1])>114)continue;const r=c[2]+.5;for(let zz=Math.floor((c[1]-r+115)/2);zz<=Math.floor((c[1]+r+115)/2);zz++)for(let xx=Math.floor((c[0]-r+115)/2);xx<=Math.floor((c[0]+r+115)/2);xx++)if(xx>=0&&xx<N&&zz>=0&&zz<N)bl[zz*N+xx]=1}
+function route(sx,sz,gx,gz){const CZ=4,N=Math.ceil(2*W2/CZ),I=(x,z)=>clamp(Math.floor((z+W2)/CZ),0,N-1)*N+clamp(Math.floor((x+W2)/CZ),0,N-1),bl=new Uint8Array(N*N),wc=new Uint8Array(N*N);
+for(const c of cols){if(Math.abs(c[0])>W2-1||Math.abs(c[1])>W2-1)continue;const r=c[2]+.6,x0=Math.floor((c[0]-r+W2)/CZ),x1=Math.floor((c[0]+r+W2)/CZ),z0=Math.floor((c[1]-r+W2)/CZ),z1=Math.floor((c[1]+r+W2)/CZ);for(let zz=z0;zz<=z1;zz++)for(let xx=x0;xx<=x1;xx++)if(xx>=0&&xx<N&&zz>=0&&zz<N)bl[zz*N+xx]=1}
+if(CUR.wl>-1e8)for(let k=0;k<N*N;k++)if(H((k%N)*CZ-W2+2,Math.floor(k/N)*CZ-W2+2)<CUR.wl+.1){if(CUR.wdmg)bl[k]=1;else wc[k]=1}
 const s0=I(sx,sz);let g0=I(gx,gz);bl[s0]=0;
 if(bl[g0]){let best=g0,bd=1e9;for(let i=0;i<N*N;i++)if(!bl[i]){const d=Math.hypot(i%N-g0%N,Math.floor(i/N)-Math.floor(g0/N));if(d<bd){bd=d;best=i}}g0=best}
-const g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),cl=new Uint8Array(N*N),open=[s0],h=i=>Math.hypot(i%N-g0%N,Math.floor(i/N)-Math.floor(g0/N));g[s0]=0;
-for(let it=0;open.length&&it<30000;it++){let bi=0,bf=1e9;for(let k=0;k<open.length;k++){const f=g[open[k]]+h(open[k]);if(f<bf){bf=f;bi=k}}
-const cur=open.splice(bi,1)[0];if(cur===g0)break;cl[cur]=1;const cx=cur%N,cz=Math.floor(cur/N);
+const g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),cl=new Uint8Array(N*N),hp=[],h=i=>Math.hypot(i%N-g0%N,Math.floor(i/N)-Math.floor(g0/N));
+const push=(f,i)=>{hp.push([f,i]);let k=hp.length-1;while(k>0){const q=(k-1)>>1;if(hp[q][0]<=hp[k][0])break;[hp[q],hp[k]]=[hp[k],hp[q]];k=q}};
+const pop=()=>{const t=hp[0],l=hp.pop();if(hp.length){hp[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<hp.length&&hp[a][0]<hp[m][0])m=a;if(b<hp.length&&hp[b][0]<hp[m][0])m=b;if(m===k)break;[hp[m],hp[k]]=[hp[k],hp[m]];k=m}}return t};
+g[s0]=0;push(h(s0),s0);
+for(let it=0;hp.length&&it<90000;it++){const cur=pop()[1];if(cl[cur])continue;if(cur===g0)break;cl[cur]=1;const cx=cur%N,cz=Math.floor(cur/N);
 for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=N||z>=N)continue;const ni=z*N+x;if(bl[ni]||cl[ni])continue;if(dx&&dz&&(bl[cz*N+x]||bl[z*N+cx]))continue;
-const ng=g[cur]+(dx&&dz?1.414:1);if(ng<g[ni]){g[ni]=ng;from[ni]=cur;if(!open.includes(ni))open.push(ni)}}}
-const out=[];for(let i=g0;i>=0&&out.length<400;i=from[i])out.push([(i%N)*2-114,Math.floor(i/N)*2-114]);return out.reverse()}
+const ng=g[cur]+(dx&&dz?1.414:1)*(wc[ni]?3:1);if(ng<g[ni]){g[ni]=ng;from[ni]=cur;push(ng+h(ni),ni)}}}
+const out=[];for(let i=g0;i>=0&&out.length<700;i=from[i])out.push([(i%N)*CZ-W2+CZ/2,Math.floor(i/N)*CZ-W2+CZ/2]);return out.reverse()}
 function setDest(x,z){dest={x,z};routeT=0;lastRoute=[-999,-999];routePts=[];toast('目的地を設定した');save()}
-function uiTick(dt){if(lc0!==inCave||ls0!==inShip){lc0=inCave;ls0=inShip;for(const l of caveLights)l.visible=inCave;for(const l of shipLights)l.visible=inShip}reveal();if(inCave)revealCave();uiT+=dt;routeT-=dt;
+function uiTick(dt){chunkT-=dt;if(chunkT<=0){chunkT=.4;chunkTick()}if(lc0!==inCave||ls0!==inShip){lc0=inCave;ls0=inShip;for(const l of caveLights)l.visible=inCave;for(const l of shipLights)l.visible=inShip}reveal();if(inCave)revealCave();uiT+=dt;routeT-=dt;
 if(dest&&!inShip&&!inCave){if(Math.hypot(dest.x-PP.x,dest.z-PP.z)<4){dest=null;routePts=[]}else if(routeT<=0&&(Math.hypot(PP.x-lastRoute[0],PP.z-lastRoute[1])>12||!routePts.length)){routeT=6;lastRoute=[PP.x,PP.z];routePts=route(PP.x,PP.z,dest.x,dest.z)}}
 if(!caveSeen&&!inCave&&!inShip&&Math.hypot(PP.x-CE[0],PP.z-CE[1])<35){caveSeen=true;note('洞窟を発見した(地図に表示)')}
-if(uiT>.25){uiT=0;if(miniOn)drawMini();if(bigOn)(inCave?drawCaveMap($('#bigCv')):drawMapTo($('#bigCv'),0,0,240))}}
+if(uiT>.25){uiT=0;if(miniOn)drawMini();if(bigOn)(inCave?drawCaveMap($('#bigCv')):drawMapTo($('#bigCv'),0,0,2*W2+10))}}
 const bindB=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 bindB('#mapBtn',toggleMini);bindB('#setBtn',toggleSet);bindB('#mapBig',toggleBig);bindB('#bigClose',toggleBig);bindB('#bigClr',()=>{dest=null;routePts=[];toast('目的地を解除した')});
-$('#bigCv').addEventListener('pointerdown',e=>{if(inCave)return;const r=$('#bigCv').getBoundingClientRect();setDest(((e.clientX-r.left)/r.width-.5)*240,((e.clientY-r.top)/r.height-.5)*240)});
+$('#bigCv').addEventListener('pointerdown',e=>{if(inCave)return;const r=$('#bigCv').getBoundingClientRect();setDest(((e.clientX-r.left)/r.width-.5)*(2*W2+10),((e.clientY-r.top)/r.height-.5)*(2*W2+10))});
 /* ---------- サウンド(外部ファイルなし・Web Audioで合成) ---------- */
 const AU={ctx:null,mb:null,ms:null,on:{b:true,s:true},v:{b:.35,s:.6},step:0,started:false};
 try{const sv=JSON.parse(localStorage.getItem('cp-audio')||'{}');if(sv.on)Object.assign(AU.on,sv.on);if(sv.v)Object.assign(AU.v,sv.v)}catch(e){}
@@ -1060,7 +1068,7 @@ function closeAll(){closeC();if(invOpen)toggleInv();if(dexOpen)toggleDex()}
 function panelTick(){const any=PNL.some(i=>$('#'+i).style.display==='block');$('#xClose').style.display=any?'block':'none';if(any&&panelAnchor&&Math.hypot(PP.x-panelAnchor[0],PP.z-panelAnchor[1])>5)closeAll()}
 {const order=Object.keys(PLANETS);for(let i=3;i<order.length;i++){const P=PLANETS[order[i]],pv=PLANETS[order[i-1]];TECH.push({id:order[i],n:P.n+'航行',cost:[['青晶石',8+i*3],[pv.sp[0].rare[0],2],['深層晶石',2+i]],req:order[i-1]})}}
 TY.stone={name:'岩石',xp:6,min:2,max:5,rare:null,mk(){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.7,0).translate(0,.45,0),std({color:0x8a8f86,roughness:1}));m.scale.set(1+Math.random()*.6,.7+Math.random()*.5,1+Math.random()*.6);m.rotation.y=Math.random()*3;m.castShadow=true;return m}};
-for(let i=0;i<30;i++){const[x,z]=spot2(10);addNode(TY.stone,x,z)}
+for(let i=0;i<30*AKN;i++){const[x,z]=spot2(10);addNode(TY.stone,x,z)}
 bindB('#xClose',closeAll);bindB('#evBtn',toggleEv);$('#jumpBtn').addEventListener('pointerdown',()=>{held.jmp=true});addEventListener('pointerup',()=>{held.jmp=false});addEventListener('pointercancel',()=>{held.jmp=false});
 /* 惑星の空気感: サハラ=砂塵と2つ目の太陽、フロスト=雪とオーロラ */
 const drift=CUR.drift?(()=>{const n=CUR.drift.n,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([PP.x+(Math.random()-.5)*60,Math.random()*18,PP.z+(Math.random()-.5)*60],i*3);
@@ -1075,6 +1083,12 @@ if(!drift)return;drift.visible=!inShip&&!inCave;if(!drift.visible)return;const D
 for(let i=0;i<a.length;i+=3){a[i]+=D.dx*sp*dt+Math.sin(Tt+i)*.3*dt;a[i+1]+=D.dy*sp*dt;if(a[i+1]<PP.y-1)a[i+1]+=18+Math.random()*4;if(a[i+1]>PP.y+22)a[i+1]-=20;
 if(a[i]>PP.x+30)a[i]-=60;else if(a[i]<PP.x-30)a[i]+=60;if(a[i+2]>PP.z+30)a[i+2]-=60;else if(a[i+2]<PP.z-30)a[i+2]+=60}
 drift.geometry.attributes.position.needsUpdate=true;drift.material.opacity=.45+storm*.4}
+/* ---------- 世界の拡大: 近くだけ描画(地形・植生・資源) ---------- */
+let chunkT=0;const CVIS=200,SPO=(()=>{const r=mulberry(77),a=new Float32Array(900);for(let i=0;i<900;i++)a[i]=(r()-.5)*180;return a})();let spc=[1e9,1e9];
+function sporeTick(){if(inShip||inCave)return;if(Math.hypot(PP.x-spc[0],PP.z-spc[1])<45)return;spc=[PP.x,PP.z];const a=spg.attributes.position.array;for(let i=0;i<450;i++){const x=spc[0]+SPO[i*2],z=spc[1]+SPO[i*2+1];a[i*3]=x;a[i*3+1]=H(x,z)+1+(i%7)*.9;a[i*3+2]=z}spg.attributes.position.needsUpdate=true}
+function chunkTick(){const px=PP.x,pz=PP.z;for(const o of chunkObjs){const c=o.userData.c;o.visible=Math.hypot(c[0]-px,c[1]-pz)<CVIS+(o.userData.r||0)}
+for(const n of nodes)n.m.visible=!!n.alive&&!n.gone&&Math.hypot(n.x-px,n.z-pz)<150;sporeTick()}
+chunkTick();
 /* ---------- オートセーブ(一定間隔・重要イベント・終了時) ---------- */
 function snapshot(){const P=player.position,sp=flying?flight.to:shipPos,prev=(WORLD.d&&WORLD.d.planets)||{};
 const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by,by0:p.by0,bm:p.bm})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,explored:expCv.toDataURL(),dest,caveSeen,cexp:Array.from(cexp),
@@ -1093,10 +1107,10 @@ Object.assign(owned,d.owned);d.slots.forEach((x,i)=>slots[i]=x);
 for(const id of evoOrder(d.evoDone)){evoDone[id]=1;EV.find(e=>e.id===id).ap(evo);evoVis(id)}
 Object.assign(techDone,d.techDone);Object.assign(dex,d.dex);Object.assign(bossDone,d.bossDone||{});Object.assign(bpOwned,d.bp||{});if(d.bossFirst)bossDone['棘の巨獣']=1;
 const pd=d.v===2?(d.planets||{})[PLANET]:(PLANET==='eden'?d:null);
-if(pd){for(const k in pd.bsto)bsto[k]=pd.bsto[k];bossRs=pd.bossRs||0;dest=pd.dest||null;routeT=0;if(pd.cexp&&pd.cexp.length===cexp.length)cexp.set(pd.cexp);caveSeen=!!pd.caveSeen;if(pd.explored&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>ectx.drawImage(im,0,0);im.src=pd.explored}
+if(pd){for(const k in pd.bsto)bsto[k]=pd.bsto[k];bossRs=pd.bossRs||0;dest=pd.dest||null;routeT=0;if(pd.cexp&&pd.cexp.length===cexp.length)cexp.set(pd.cexp);caveSeen=!!pd.caveSeen;if(pd.explored&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>{if(im.width!==W2)return;ectx.drawImage(im,0,0);const d=ectx.getImageData(0,0,W2,W2).data;for(let i=0;i<W2*W2;i++)expM[i]=d[i*4+3]>0?1:0};im.src=pd.explored}
 shipPos.set(pd.shipPos[0],H(pd.shipPos[0],pd.shipPos[1]),pd.shipPos[1]);shipG.position.copy(shipPos);shipCol[0]=shipPos.x;shipCol[1]=shipPos.z;
 for(const p of pd.pieces){brot=p.rot;blv=p.by0===undefined?0:Math.round((p.by-p.by0)/3.3);addPiece(p.t,p.x,p.z,p.rot,p.by,p.by0,p.bm)}brot=0;blv=0;
-const nn=nodes.filter(n=>!n.bio);pd.nodes.forEach((a,i)=>{const n=nn[i];if(!n)return;n.alive=!!a[0];n.q=a[1];n.rs=a[2];n.m.visible=n.alive});
+const nn=nodes.filter(n=>!n.bio);if(pd.nodes.length===nn.length)pd.nodes.forEach((a,i)=>{const n=nn[i];if(!n)return;n.alive=!!a[0];n.q=a[1];n.rs=a[2];n.m.visible=n.alive});
 PP.set(pd.pos[0],H(pd.pos[0],pd.pos[1]),pd.pos[1]);yaw=pd.yaw;vy=0;
 if(pd.beast.dead){cHp=0;beastDone=true;ring.visible=false;shell.material.color.set(0x2a2a28);$('#obj').textContent='生物を討伐しました'}else cHp=pd.beast.cHp}
 else{inShip=true;PP.set(X0-8.5,0,0);yaw=-Math.PI/2;vy=0;toast('惑星「'+CUR.n+'」に到着した。操縦席から着陸地点を選べる')}
@@ -1116,7 +1130,7 @@ const P=player.position,px0=P.x,pz0=P.z;dir.set(s,0,-f);const len=dir.length();
 if(len>.05){if(len>1)dir.divideScalar(len);dir.applyAxisAngle(Y,yaw);P.x+=dir.x*7*evo.speed*(1+.01*(ST.agi-10))*(inW?.55:1)*dt;P.z+=dir.z*7*evo.speed*(1+.01*(ST.agi-10))*(inW?.55:1)*dt;player.rotation.y=Math.atan2(dir.x,dir.z)}
 for(const[cx,cz,r,tp]of cols){if(tp!==undefined&&P.y>=tp-.15)continue;const dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz),m=r+.45;if(d<m&&d>1e-4){P.x=cx+dx/d*m;P.z=cz+dz/d*m}}
 if(inCave){if(caveSolid(P.x,pz0,.42))P.x=px0;if(caveSolid(P.x,P.z,.42))P.z=pz0;if(caveSolid(P.x,P.z,.42)){P.x=px0;P.z=pz0}}
-const rr=Math.hypot(P.x,P.z);if(!inShip&&!inCave&&rr>98){P.x*=98/rr;P.z*=98/rr}if(inShip){P.x=clamp(P.x,X0-10,X0+10);P.z=clamp(P.z,-3.8,3.8)}if(inCave){P.x=clamp(P.x,C0+.3,C0+CN*CS-.3);P.z=clamp(P.z,-CN*CS/2+.3,CN*CS/2-.3)}
+const rr=Math.hypot(P.x,P.z);if(!inShip&&!inCave&&rr>WL){P.x*=WL/rr;P.z*=WL/rr}if(inShip){P.x=clamp(P.x,X0-10,X0+10);P.z=clamp(P.z,-3.8,3.8)}if(inCave){P.x=clamp(P.x,C0+.3,C0+CN*CS-.3);P.z=clamp(P.z,-CN*CS/2+.3,CN*CS/2-.3)}
 if(!inShip&&!inCave){const hj=keys.Space||held.jmp;if(evo.glide&&!grounded&&vy<-1&&hj)vy=Math.max(vy,-3.2);if(evo.fly&&!grounded&&hj&&energy>0){vy=Math.min(vy+55*dt,evo.flyv);energy=Math.max(0,energy-5*dt)}}
 const wasG=grounded,gy=(inShip||inCave)?0:gh(P.x,P.z,P.y);vy-=26*CUR.grav*(inW?.3:1)*dt;if(inW){vy=Math.max(vy,-3);if(keys.Space||held.jmp)vy=Math.min(vy+40*dt,3.5)}P.y+=vy*dt;if(P.y<=gy||(vy<=0&&P.y-gy<.3)){if(!wasG&&vy<-7)sfx('land');P.y=gy;vy=0;grounded=true;coyote=.12;airJ=1+(evoDone.angel1?1:0)}else{grounded=false;coyote-=dt}
 if(jumpBuf>0){jumpBuf-=dt;if(grounded||coyote>0){vy=9*evo.jump*gj();grounded=false;coyote=0;jumpBuf=0;sfx('jump')}}
