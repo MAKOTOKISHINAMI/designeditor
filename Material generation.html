@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1a14" />
-<title>CREATURE PLANET — Prototype 20</title>
+<title>CREATURE PLANET — Prototype 21</title>
 <style>
 :root{color-scheme:dark;--cyan:#7ff0e0;--gold:#f0c878;--panel:rgba(6,20,18,.72);--line:rgba(160,240,220,.26)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1a14;color:#eafaf4;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
@@ -48,7 +48,7 @@ input,select{-webkit-user-select:text;user-select:text;background:#10261f;color:
 <div id="title"><div class="tbox"><div class="tlogo">CREATURE PLANET</div><div class="tsub">生命を取り込み、究極の生命体へ</div><button id="tStart" class="act" style="font-size:16px;padding:14px 38px">はじめる</button><button id="tHow">遊び方</button><div id="howto"><b>Windows</b>: WASD移動 / ドラッグで視点 / Space ジャンプ / F 攻撃(長押しで連続) / E 採集・調べる / 1〜4 能力 / V 視点切替 / M ミニマップ / K 全体地図 / I 素材 / B 図鑑 / P 能力・進化 / C 製作 / T ステータス / G 建築 / O 設定<br><b>iPad</b>: 左のスティックで移動、画面ドラッグで視点、右下のボタンで操作<br><b>コントローラー</b>: 左スティック移動 / 右スティック視点 / A ジャンプ / X・RT 攻撃 / LB 採集 / Y 視点切替 / 十字キーで能力</div><div class="tfoot">完全無料・広告なし・課金なし / Windows・iPad対応 / オートセーブ</div></div></div>
 <div id="story"></div>
 <div class="hud">
-  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 20 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
+  <div class="brand" id="hInfo" data-hud="info"><strong>CREATURE PLANET</strong>Prototype 21 / <span id="pname">エデン</span><br><span id="clock"></span><br><span id="saveInd" style="opacity:.6;font-size:10px"></span></div>
   <div class="status" id="hStatus" data-hud="status"><div>生命力 <span id="hpText"></span></div><div class="bar"><i id="hpBar"></i></div><div style="margin-top:7px">エネルギー <span id="enText"></span></div><div class="bar"><i id="enBar" style="background:linear-gradient(90deg,#5aa8f0,#8fe0ff)"></i></div><div style="margin-top:7px">所持金 <b id="moneyText" style="color:#f0c878">0 CR</b></div></div>
   <div class="panel" id="hHelp" data-hud="help"><b id="obj">霧の森を探索しよう</b><br><span id="help">WASD:移動 / ドラッグ:視点 / Space:ジャンプ / F:攻撃 / V:視点切替 / E:採集 / M:ミニマップ / K:全体地図 / I:素材 / B:図鑑 / 1-4:能力 / P:能力 / N:進化 / C:製作 / T:ステ / X:武器切替 / G:建築 / O:設定</span></div>
   <div id="mini" class="panel" data-hud="mini" style="display:none"><canvas id="miniCv" width="150" height="150" style="width:150px;height:150px;display:block;border:1px solid #356"></canvas><div style="font-size:11px;margin-top:4px"><span id="miniTxt"></span> <button id="mapBig" style="min-height:26px;min-width:40px;padding:2px 8px;font-size:11px">拡大</button></div></div>
@@ -132,6 +132,19 @@ anomaly:NP({n:'アノマリー',sd:909,a:2.2,p1:1.7,p2:.3,p3:5.1,rg:1.2,off:0,h:
 {const DEF={rg:0,cs:[1.5,1,1.5],th:1,stm:1,capS:.4,capW:1,lift:0,capE:0x5a2a05,lm:0,lmn:0,fk:1,band:0,drift:null,cg:'ico',pg:'sph',wl:-1e9,off:0,grav:1,wcol:0x2a6aa8,wem:0,wei:0,wop:.8,wdmg:0,cyc:0,lightning:0,lc:0x6ab0ff,cave:'cavern'};
 for(const id of Object.keys(PLANETS))PLANETS[id]={...DEF,...PLANETS[id]};
 Object.assign(PLANETS.eden,{lc:0x6ab0ff,cave:'cavern'});Object.assign(PLANETS.sahara,{cg:'sph',lc:0xffb060,cave:'maze'});Object.assign(PLANETS.frost,{cg:'cone',pg:'oct',lc:0xaaddff,cave:'rooms'})}
+const FM={
+sahara:{sp:[{n:'サンドホッパー',form:'insect'},{n:'サンドワーム',form:'serpent'},{n:'デザートレイダー',form:'humanoid',opt:{wp:'blade',hat:'hood'}}],bosses:[{n:'砂岩の巨人',form:'golem'},{n:'砂嵐の大鷲',form:'bird',opt:{big:1}}],b1v:['armor']},
+frost:{sp:[{n:'フロストシープ',form:'quad'},{n:'フロストゴーレム',form:'golem',opt:{ice:1}},{n:'イエティ',form:'humanoid',opt:{wp:'club',hat:'none',fur:1}}],bosses:[{n:'吹雪の大梟',form:'bird'},{n:'氷結の大蛇',form:'serpent',opt:{horn:1}}],b1v:['crystals']},
+inferno:{sp:[{n:'ラヴァスライム',form:'slime'},{n:'マグマゴーレム',form:'golem',opt:{lava:1}},{n:'ヘルインプ',form:'humanoid',opt:{wp:'spear',hat:'horn',tail:1}}],bosses:[{n:'溶岩竜',form:'serpent',opt:{horn:1,wings:1}},{n:'火の鳥',form:'bird',opt:{big:1,fire:1}}],b1v:['flame','horns']},
+aqua:{sp:[{n:'ラグーンクラゲ',form:'jelly'},{n:'シェルクラブ',form:'insect',opt:{crab:1}},{n:'リーフイール',form:'serpent'}],bosses:[{n:'ダイオウクラゲ',form:'jelly',opt:{big:1}},{n:'深海の触手王',form:'alien',opt:{tent:1}}],b1v:['tentacles']},
+venom:{sp:[{n:'ポイズンスライム',form:'slime',opt:{spiky:1}},{n:'ヴェノムスパイダー',form:'insect',opt:{eight:1}},{n:'毒の狩人',form:'humanoid',opt:{wp:'spear',hat:'hood'}}],bosses:[{n:'毒霧の大蛇',form:'serpent',opt:{hood:1}},{n:'腐沼の怪人',form:'alien'}],b1v:['bio']},
+crystal:{sp:[{n:'クリスタルフェアリー',form:'alien',opt:{float:1,small:1}},{n:'クリスタルゴーレム',form:'golem',opt:{crystal:1}},{n:'結晶の番人',form:'robot'}],bosses:[{n:'プリズムバード',form:'bird',opt:{big:1}},{n:'共鳴の巨像',form:'golem',opt:{crystal:1}}],b1v:['crystals','wings']},
+tempest:{sp:[{n:'ガストバード',form:'bird'},{n:'ストームボア',form:'quad'},{n:'サンダードローン',form:'robot',opt:{hover:1}}],bosses:[{n:'雷帝',form:'humanoid',opt:{wp:'spear',hat:'crest'}},{n:'暴風の巨鳥',form:'bird',opt:{big:1}}],b1v:['wings']},
+ancient:{sp:[{n:'ルーンホッパー',form:'robot',opt:{small:1}},{n:'ストーンゴーレム',form:'golem'},{n:'ガーディアン',form:'robot',opt:{shield:1}}],bosses:[{n:'遺跡の機甲',form:'robot',opt:{tread:1}},{n:'創造主の影',form:'alien',opt:{tall:1}}],b1v:['armor','horns']},
+anomaly:{sp:[{n:'ウォブルスライム',form:'slime'},{n:'フラクタルエイリアン',form:'alien',opt:{float:1}},{n:'ボイドレイス',form:'jelly',opt:{ghost:1}}],bosses:[{n:'反転の異形',form:'alien',opt:{tent:1}},{n:'虚空の大蛇',form:'serpent',opt:{hood:1}}],b1v:['tentacles','wings']},
+eden:{sp:[],bosses:[{},{n:'毒沼の主',form:'serpent'}],b1v:[]}};
+for(const id of Object.keys(FM)){const P=PLANETS[id],f=FM[id];if(P.sp){const olds=P.sp.map(b=>P.pool[b.n]);P.sp.forEach((b,i)=>Object.assign(b,f.sp[i]));P.pool=Object.fromEntries(P.sp.map((b,i)=>[b.n,olds[i]]))}P.bosses.forEach((b,i)=>Object.assign(b,f.bosses[i]));P.b1v=f.b1v||[]}
+
 const geo=k=>({ico:()=>new THREE.IcosahedronGeometry(1,1),cone:()=>new THREE.ConeGeometry(1,2,8),sph:()=>new THREE.SphereGeometry(1,12,8),oct:()=>new THREE.OctahedronGeometry(1,0),tet:()=>new THREE.TetrahedronGeometry(1,0)})[k]();
 const PLANET=PLANETS[WORLD.planet]?WORLD.planet:'eden',CUR=PLANETS[PLANET],BNAME=CUR.bn;
 if(!WORLD.d)await showStory();
@@ -355,10 +368,10 @@ $('#gatherBtn').onclick=gather;$('#invBtn').onclick=toggleInv;
 /* 野生生物(仮): 草食=逃げる / 中立=徘徊 / 敵対=追跡して噛みつく */
 const SP0=[
 {n:'ミルクグリフ',kind:'herb',cnt:12,s:1,h:.95,hp:40,body:0xeee6dc,acc:0xc89a5a,eye:0x222222,horn:1,spd:2,flee:6.5,drops:[['肉塊',1,2],['白毛皮',0,2]],rare:['螺旋角',.08]},
-{n:'スパインバック',kind:'neu',cnt:8,s:1.1,h:.7,hp:60,body:0x2f4f7a,acc:0xff8a3a,eye:0xffaa30,fin:1,spd:1.6,drops:[['肉塊',1,3],['背びれ棘',0,2]],rare:['橙の背棘',.08]},
+{n:'スパインビートル',kind:'neu',cnt:8,s:1.1,h:.7,hp:60,body:0x2f4f7a,acc:0xff8a3a,eye:0xffaa30,fin:1,form:'insect',opt:{spikes:1},spd:1.6,drops:[['肉塊',1,3],['背びれ棘',0,2]],rare:['橙の背棘',.08]},
 {n:'ダスクファング',kind:'hos',cnt:5,s:.95,h:.8,hp:50,body:0x2a2330,acc:0x8a3cff,eye:0xb060ff,fang:1,spd:5.5,drops:[['肉塊',1,2],['鋭い牙',1,2]],rare:['闇の爪',.08]}];
 const SP=PLANET==='eden'?SP0:SP0.map((b,i)=>({...b,...CUR.sp[i],hp:Math.round(b.hp*CUR.k),dmg:Math.round((b.dmg||7)*CUR.k)}));
-function makeAnimal(sp,x,z){const g=new THREE.Group(),s=sp.s,h=sp.h*s*(sp.lg||1),m=std({color:sp.body,roughness:.8}),ma=std({color:sp.acc,roughness:.6}),me=std({color:sp.eye,emissive:sp.eye,emissiveIntensity:.8});
+function makeAnimal(sp,x,z){if(sp.form&&sp.form!=='quad')return makeForm(sp,x,z);const g=new THREE.Group(),s=sp.s,h=sp.h*s*(sp.lg||1),m=std({color:sp.body,roughness:.8}),ma=std({color:sp.acc,roughness:.6}),me=std({color:sp.eye,emissive:sp.eye,emissiveIntensity:.8});
 add(g,GM(`SphereGeometry|${[1,14,10]}`,()=>new THREE.SphereGeometry(1,14,10)),m,0,h,0).scale.set(.45*s*(sp.bw||1),.4*s*(sp.bw||1),.85*s);
 const hd=grp(g,0,h+.35*s,.95*s);add(hd,GM(`SphereGeometry|${[1,12,10]}`,()=>new THREE.SphereGeometry(1,12,10)),m).scale.set(.22*s,.2*s,.3*s);
 for(const sd of[-1,1]){add(hd,GM(`SphereGeometry|${[.05*s,8,6]}`,()=>new THREE.SphereGeometry(.05*s,8,6)),me,sd*.15*s,.05*s,.2*s);if(sp.horn)add(hd,GM(`ConeGeometry|${[.04*s,.4*s,5]}`,()=>new THREE.ConeGeometry(.04*s,.4*s,5)),ma,sd*.1*s,.3*s,-.02*s).rotation.z=-sd*.3;if(sp.fang)add(hd,GM(`ConeGeometry|${[.025*s,.12*s,5]}`,()=>new THREE.ConeGeometry(.025*s,.12*s,5)),std({color:0xe8e0cc}),sd*.08*s,-.17*s,.28*s).rotation.x=Math.PI}
@@ -367,6 +380,63 @@ add(g,GM(`ConeGeometry|${[.07*s,.6*s,6]}`,()=>new THREE.ConeGeometry(.07*s,.6*s,
 const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([a,b])=>{const l=grp(g,a*.28*s,h*.75,b*.5*s);add(l,GM(`CapsuleGeometry|${[.07*s,h*.5,4,8]}`,()=>new THREE.CapsuleGeometry(.07*s,h*.5,4,8)),m,0,-h*.4,0);return l});
 g.position.set(x,sp.cave?0:H(x,z),z);scene.add(g);
 return{g,sp,hp:sp.hp,home:[x,z],legs,ph:Math.random()*6,wt:Math.random()*4,tx:x,tz:z,walk:false,yaw:Math.random()*6,dead:0,rs:0,atk:0,aggro:false}}
+
+/* 敵の形態: 人型・ロボット・宇宙人・鳥・蛇・昆虫・スライム・クラゲ・ゴーレム(四足獣は従来の形) */
+function makeForm(sp,x,z){const f=sp.form,o=sp.opt||{},s=sp.s,sm=o.small?.65:1,g=new THREE.Group(),b=new THREE.Group(),G=(t,...a)=>GM(t+'|'+a.join(','),()=>new THREE[t+'Geometry'](...a)),
+m=std({color:sp.body,roughness:.8}),ma=std({color:sp.acc,roughness:.6}),me=std({color:sp.eye,emissive:sp.eye,emissiveIntensity:.9}),dk=std({color:0x222a30,metalness:.5,roughness:.5}),gl=std({color:sp.acc,emissive:sp.acc,emissiveIntensity:1.2});
+b.scale.setScalar(s*sm);g.add(b);let hover=0,topH=2,anim=null,legs=[];const A=(geo,mat,px=0,py=0,pz=0)=>add(b,geo,mat,px,py,pz),P=(par,px=0,py=0,pz=0)=>grp(par,px,py,pz);
+switch(f){
+case'humanoid':{A(G('Capsule',.26,.55,4,8),m,0,1.15,0);A(G('Box',.5,.1,.32),ma,0,.85,0);A(G('Sphere',.22,12,10),m,0,1.75,0);for(const sd of[-1,1])A(G('Sphere',.04,6,6),me,sd*.08,1.77,.19);
+if(o.hat==='horn')for(const sd of[-1,1])A(G('Cone',.05,.3,6),ma,sd*.13,1.98,0).rotation.z=-sd*.4;else if(o.hat==='crest')A(G('Box',.06,.25,.3),ma,0,2,-.03);else if(o.hat==='hood')A(G('Cone',.26,.35,8),ma,0,1.98,-.02);
+if(o.fur)A(G('Sphere',.34,8,6),ma,0,1.5,-.05);if(o.tail)A(G('Cone',.06,.5,6),ma,0,.9,-.3).rotation.x=-1.9;
+const arm=sd=>{const sh=P(b,sd*.36,1.42,0);add(sh,G('Capsule',.08,.5,4,6),m,0,-.3,0);add(sh,G('Sphere',.1,8,6),ma,0,-.62,0);return sh},aL=arm(-1),aR=arm(1);
+const leg=sd=>{const hp=P(b,sd*.14,.85,0);add(hp,G('Capsule',.1,.55,4,6),m,0,-.4,0);add(hp,G('Box',.16,.1,.28),dk,0,-.78,.05);return hp},lL=leg(-1),lR=leg(1);legs=[lL,lR];
+if(o.wp==='club'){add(aR,G('Cylinder',.04,.05,.9,6),dk,0,-.7,.25).rotation.x=1.2;add(aR,G('Sphere',.16,8,6),ma,0,-.95,.55)}
+else if(o.wp==='spear'){add(aR,G('Cylinder',.025,.025,1.6,6),dk,0,-.5,.25).rotation.x=1.3;add(aR,G('Cone',.06,.25,6),ma,0,-.75,1).rotation.x=Math.PI/2}
+else if(o.wp==='blade')add(aR,G('Box',.05,.8,.02),ma,0,-.95,.1);
+anim=(a,dt,v,sw)=>{lL.rotation.x=sw;lR.rotation.x=-sw;aL.rotation.x=-sw*.8;aR.rotation.x=sw*.8};topH=2;break}
+case'robot':{A(G('Box',.7,.8,.5),m,0,1.1,0);A(G('Box',.5,.4,.06),ma,0,1.2,.26);const hd=A(G('Box',.4,.3,.35),dk,0,1.72,0);A(G('Box',.3,.08,.02),me,0,1.74,.19);A(G('Cylinder',.02,.02,.3,5),dk,.12,2,0);A(G('Sphere',.05,6,6),me,.12,2.17,0);
+const arm=sd=>{const sh=P(b,sd*.48,1.42,0);add(sh,G('Box',.2,.6,.2),m,0,-.32,0);add(sh,G('Box',.26,.2,.26),dk,0,-.7,0);for(const k of[-1,1])add(sh,G('Cone',.04,.2,5),ma,k*.06,-.86,0).rotation.x=Math.PI;return sh},aL=arm(-1),aR=arm(1);
+if(o.shield)add(aL,G('Box',.08,.6,.45),ma,-.12,-.4,.2);
+if(o.tread){for(const sd of[-1,1]){A(G('Box',.25,.3,.95),dk,sd*.3,.15,0);A(G('Sphere',.16,8,6),ma,sd*.3,.15,.45)}}
+else if(o.hover){hover=1.1*s;A(G('Cone',.25,.4,8),gl,0,.55,0).rotation.x=Math.PI}
+else{const leg=sd=>{const hp=P(b,sd*.2,.75,0);add(hp,G('Box',.22,.7,.25),m,0,-.35,0);add(hp,G('Box',.26,.1,.38),dk,0,-.72,.06);return hp};legs=[leg(-1),leg(1)]}
+anim=(a,dt,v,sw)=>{if(legs.length){legs[0].rotation.x=sw;legs[1].rotation.x=-sw}aL.rotation.x=-sw*.6;aR.rotation.x=sw*.6;hd.rotation.y=Math.sin(Tt*1.5+a.ph)*.4};topH=2.2;break}
+case'alien':{const tl=o.tall?1.35:1;A(G('Capsule',.14,.6,4,8),m,0,tl,0).scale.y=tl;const hd=A(G('Sphere',.4,14,12),m,0,1.75*tl,0);hd.scale.set(1,1.3,1);
+for(const sd of[-1,1]){A(G('Sphere',.13,8,8),me,sd*.17,1.78*tl,.3).scale.set(1,1.2,.5);A(G('Cylinder',.015,.015,.35,5),ma,sd*.14,2.3*tl,0).rotation.z=-sd*.3;A(G('Sphere',.05,6,6),gl,sd*.22,2.45*tl,0)}
+const arm=sd=>{const sh=P(b,sd*.2,1.4*tl,0);add(sh,G('Capsule',.05,.8,4,6),ma,0,-.45,0);return sh},aL=arm(-1),aR=arm(1),tn=[];
+if(o.tent){for(let i=0;i<6;i++){const an=i/6*6.283,t=P(b,Math.cos(an)*.2,.5,Math.sin(an)*.2);add(t,G('Capsule',.05,.7,4,6),ma,0,-.3,0);tn.push(t)}}
+else{const leg=sd=>{const hp=P(b,sd*.1,.6,0);add(hp,G('Capsule',.05,.55,4,6),m,0,-.3,0);return hp};legs=[leg(-1),leg(1)]}
+if(o.float||o.tent)hover=.5*s*sm;
+anim=(a,dt,v,sw)=>{aL.rotation.z=.2+Math.sin(Tt*2+a.ph)*.25;aR.rotation.z=-.2-Math.sin(Tt*2+a.ph)*.25;if(legs.length){legs[0].rotation.x=sw;legs[1].rotation.x=-sw}tn.forEach((t,i)=>{t.rotation.x=Math.sin(Tt*3+i)*.4;t.rotation.z=Math.cos(Tt*2.5+i)*.4});hd.rotation.z=Math.sin(Tt*1.2+a.ph)*.12};topH=2.5*tl;break}
+case'bird':{hover=(o.big?2.4:2)*s;A(G('Sphere',.35,12,10),m,0,.9,0).scale.set(.9,.8,1.4);A(G('Sphere',.16,10,8),m,0,1.15,.55);A(G('Cone',.07,.3,6),ma,0,1.13,.8).rotation.x=Math.PI/2;
+for(const sd of[-1,1]){A(G('Sphere',.035,6,6),me,sd*.09,1.2,.65);A(G('Cylinder',.025,.025,.35,5),dk,sd*.1,.5,.1)}A(G('Box',.3,.04,.5),ma,0,.9,-.7);if(o.fire)A(G('Cone',.12,.6,6),gl,0,.9,-1).rotation.x=-1.9;
+const wing=sd=>{const w=P(b,sd*.3,.98,0);add(w,G('Box',.95,.04,.5),ma,sd*.5,0,0);add(w,G('Box',.5,.03,.35),m,sd*1.1,0,-.05);return w},wL=wing(-1),wR=wing(1);
+anim=(a,dt,v)=>{const fl=Math.sin(Tt*(9+v*1.5)+a.ph)*.75;wL.rotation.z=fl;wR.rotation.z=-fl};topH=1.5;break}
+case'serpent':{const N=9,segs=[];let q=b;for(let i=0;i<N;i++){const sg=P(q,0,i?0:.4,i?-.5:0),r=.3-i*.025;add(sg,G('Sphere',1,10,8),i?m:ma,0,0,0).scale.set(r,r*.9,r*1.4);
+if(i===0){for(const sd of[-1,1]){add(sg,G('Sphere',1,8,6),me,sd*.13,.1,.2).scale.setScalar(.06);add(sg,G('Cone',.03,.15,5),dk,sd*.07,-.12,.3).rotation.x=Math.PI;if(o.horn)add(sg,G('Cone',.05,.3,5),ma,sd*.12,.28,-.05).rotation.z=-sd*.4}if(o.hood)add(sg,G('Cylinder',.5,.5,.03,12),ma,0,.05,-.25).rotation.x=Math.PI/2}
+else if(o.wings&&i===2)for(const sd of[-1,1])add(sg,G('Box',1,.03,.6),ma,sd*.6,.3,0).rotation.z=-sd*.3;
+segs.push(sg);q=sg}
+anim=(a,dt,v)=>{const amp=.18+.25*Math.min(1,v/2);segs.forEach((sg,i)=>{sg.rotation.y=Math.sin(Tt*4-i*.8+a.ph)*amp})};topH=.9;break}
+case'insect':{const eight=o.eight||o.crab,n=eight?4:3,wd=o.crab?1.4:1;A(G('Sphere',.4,12,10),m,0,.55,-.35).scale.set(wd,.9,1.2);A(G('Sphere',.28,10,8),m,0,.55,.15);A(G('Sphere',.2,10,8),ma,0,.6,.5);
+for(const sd of[-1,1]){A(G('Sphere',.04,6,6),me,sd*.08,.68,.66);A(G('Sphere',.035,6,6),me,sd*.13,.62,.62);A(G('Cone',.03,.25,5),dk,sd*.07,.45,.7).rotation.x=Math.PI/2}
+if(o.spikes)for(let i=0;i<6;i++)A(G('Cone',.05,.3,5),ma,((i%2)-.5)*.3,.95,-.7+(i>>1)*.3);
+if(o.crab)for(const sd of[-1,1]){const cl=P(b,sd*.5,.55,.5);add(cl,G('Box',.3,.12,.5),ma,sd*.1,0,.25);add(cl,G('Cone',.1,.3,5),dk,sd*.1,0,.6).rotation.x=Math.PI/2}
+const lg=[];for(const sd of[-1,1])for(let i=0;i<n;i++){const l=P(b,sd*.25*wd,.5,.35-i*(eight?.28:.35));add(l,G('Capsule',.035,.6,4,6),dk,sd*.3,-.18,0).rotation.z=sd;add(l,G('Capsule',.03,.5,4,6),dk,sd*.62,-.38,0).rotation.z=-sd*.4;l.userData.k=i+(sd>0?1:0);lg.push(l)}
+anim=(a,dt,v)=>{lg.forEach(l=>{l.rotation.y=Math.sin(a.ph*1.6+l.userData.k*2.1)*.35*Math.min(1,v/2.5)})};topH=1;break}
+case'slime':{const body=A(G('Sphere',.6,16,12),std({color:sp.body,roughness:.2,transparent:true,opacity:.78}),0,.45,0);body.scale.set(1,.75,1);A(G('Sphere',.24,10,8),gl,0,.45,0);for(const sd of[-1,1])A(G('Sphere',.07,6,6),dk,sd*.2,.62,.5);
+if(o.spiky)for(let i=0;i<7;i++){const an=i*.9;A(G('Cone',.06,.3,5),ma,Math.sin(an)*.4,.8,Math.cos(an)*.35)}
+anim=(a,dt,v)=>{body.scale.y=.75+.12*Math.sin(Tt*4+a.ph);a.g.position.y+=Math.abs(Math.sin(a.ph*1.5))*.5*Math.min(1,v/2)};topH=.95;break}
+case'jelly':{hover=(o.big?1.6:1.2)*s;const dome=A(G('Sphere',.55,14,10),std({color:sp.body,roughness:.2,transparent:true,opacity:.7}),0,1.5,0);dome.scale.set(1,.8,1);A(G('Sphere',.2,8,8),gl,0,1.45,0);
+if(o.ghost)for(const sd of[-1,1])A(G('Sphere',.07,6,6),me,sd*.2,1.55,.45);const tn=[],nt=o.big?9:6;for(let i=0;i<nt;i++){const an=i/nt*6.283,t=P(b,Math.cos(an)*.3,1.3,Math.sin(an)*.3);add(t,G('Capsule',.04,.9,4,6),ma,0,-.5,0);tn.push(t)}
+anim=a=>{const k=Math.sin(Tt*3+a.ph);dome.scale.set(1+.07*k,.8-.06*k,1+.07*k);tn.forEach((t,i)=>{t.rotation.x=Math.sin(Tt*2.2+i)*.35;t.rotation.z=Math.cos(Tt*1.9+i*1.3)*.35})};topH=2.1;break}
+default:{const rk=o.ice?std({color:sp.body,roughness:.3}):m;A(G('Dodecahedron',.55,0),rk,0,1.2,0).scale.set(1.1,1.2,.9);for(const sd of[-1,1]){A(G('Dodecahedron',.3,0),ma,sd*.65,1.65,0);A(G('Sphere',.05,6,6),me,sd*.1,2.18,.25)}A(G('Dodecahedron',.25,0),rk,0,2.15,.05);A(G('Sphere',.16,8,8),gl,0,1.3,.45);
+const arm=sd=>{const sh=P(b,sd*.7,1.6,0);add(sh,G('Capsule',.18,.7,4,6),rk,0,-.5,0);add(sh,G('Dodecahedron',.28,0),ma,0,-1.05,0);return sh},aL=arm(-1),aR=arm(1);
+const leg=sd=>{const hp=P(b,sd*.32,.7,0);add(hp,G('Cylinder',.24,.28,.75,7),rk,0,-.35,0);add(hp,G('Box',.4,.12,.5),dk,0,-.75,.05);return hp},lL=leg(-1),lR=leg(1);legs=[lL,lR];
+if(o.crystal||o.lava)for(let i=0;i<6;i++)A(G('Cone',.08,.5,5),gl,(i%3-1)*.3,1.8,-.45).rotation.x=-.5-(i>>1)*.1;
+anim=(a,dt,v,sw)=>{lL.rotation.x=sw*.7;lR.rotation.x=-sw*.7;aL.rotation.x=-sw*.5;aR.rotation.x=sw*.5};topH=2.5}}
+g.position.set(x,sp.cave?0:H(x,z),z);scene.add(g);
+return{g,sp,hp:sp.hp,home:[x,z],legs,ph:Math.random()*6,wt:Math.random()*4,tx:x,tz:z,walk:false,yaw:Math.random()*6,dead:0,rs:0,atk:0,aggro:false,anim,hover,topH:topH*s*sm}}
 const animals=[];for(const sp of SP)for(let i=0;i<sp.cnt*AKA;i++){const[x,z]=spot2(sp.kind==='hos'?35:14);animals.push(makeAnimal(sp,x,z))}
 function hitAnimal(){let b=null,bd=4.2;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
 for(const a of animals){if(a.dead)continue;const dx=a.g.position.x-PP.x,dz=a.g.position.z-PP.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*fx+dz*fz)/d>.3){b=a;bd=d}}
@@ -386,7 +456,7 @@ const ex=a.tx-p.x,ez=a.tz-p.z,ed=Math.hypot(ex,ez);if(a.walk&&ed>.8){sx=ex/ed;sz
 if(v>0){p.x+=sx*v*dt;p.z+=sz*v*dt;let da=Math.atan2(sx,sz)-a.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));a.yaw+=da*Math.min(1,dt*6)}
 for(const[cx,cz,r]of cols){const ox=p.x-cx,oz=p.z-cz,od=Math.hypot(ox,oz),m=r+.5;if(od<m&&od>1e-4){p.x=cx+ox/od*m;p.z=cz+oz/od*m}}
 const rr=Math.hypot(p.x,p.z);if(a.cave&&caveSolid(p.x,p.z,.45)){p.x=a.px;p.z=a.pz;a.wt=0}if(!a.cave&&rr>W2-20){p.x*=(W2-20)/rr;p.z*=(W2-20)/rr}if(k==="hos"&&!a.cave){const sx=p.x-SX,sz=p.z-SZ,sd=Math.hypot(sx,sz)||1;if(sd<17){p.x=SX+sx/sd*17;p.z=SZ+sz/sd*17}}
-p.y=a.cave?0:H(p.x,p.z);g.rotation.y=a.yaw;a.ph+=dt*v*2.2;const sw=Math.sin(a.ph)*.6*Math.min(1,v/3);a.legs[0].rotation.x=a.legs[3].rotation.x=sw;a.legs[1].rotation.x=a.legs[2].rotation.x=-sw}}
+p.y=(a.cave?0:H(p.x,p.z))+(a.hover?a.hover+Math.sin(Tt*2+a.ph)*.25*a.sp.s:0);g.rotation.y=a.yaw;a.ph+=dt*v*2.2;const sw=Math.sin(a.ph)*.6*Math.min(1,v/3);if(a.anim)a.anim(a,dt,v,sw);else{a.legs[0].rotation.x=a.legs[3].rotation.x=sw;a.legs[1].rotation.x=a.legs[2].rotation.x=-sw}}}
 function updateWorld(dt,now){Tt+=dt;updateAnimals(dt);dexTick(dt);abTick(dt);shipTick(dt);baseTick(dt);buildTick();
 if(cHp<=0&&!beastDone){beastDone=true;if(!bossDone[BNAME]){bossDone[BNAME]=1;learn(CUR.b1u);toast('固有能力を獲得した')}gainXp(400);bossRs=Tt+1800;save();spawnCarcass({n:BNAME,body:CUR.bc,s:1.8,drops:[['巨獣の肉',2,4],['巨大な牙',1,2],['外骨格片',1,3]],rare:['紫核',.12]},CX+2.8,CZ)}
 nearNode=null;let bd=3.2;
@@ -404,7 +474,7 @@ const isNight=()=>Math.sin((tod-.25)*6.2832)<0,_pv=new THREE.Vector3();
 function popDmg(pos,txt,yo=1.5,col='#ffe9a0'){sfx(col==='#ffe9a0'?'hit':'hurt');if(col==='#ffe9a0'&&evo.ls)hp=Math.min(maxHp,hp+(+txt||0)*evo.ls);_pv.set(pos.x,pos.y+yo,pos.z).project(camera);if(_pv.z>1)return;const e=document.createElement('div');e.className='dmg';e.textContent=txt;e.style.cssText=`left:${(_pv.x*.5+.5)*innerWidth}px;top:${(-_pv.y*.5+.5)*innerHeight}px;color:${col}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
 const DEX=[
 {n:'ミルクグリフ',c:'#eee6dc',hab:'草原・森の縁',diet:'草食',tem:'臆病(逃げる)',txt:'螺旋状の角を持つ小型の草食獣。'},
-{n:'スパインバック',c:'#2f4f7a',hab:'森',diet:'雑食',tem:'中立',txt:'背に橙の棘が並ぶ青灰色の獣。手を出さなければ無害。'},
+{n:'スパインビートル',c:'#2f4f7a',hab:'森',diet:'雑食',tem:'中立',txt:'背に橙の棘が並ぶ青灰色の甲虫。手を出さなければ無害。'},
 {n:'ダスクファング',c:'#2a2330',hab:'森の奥',diet:'肉食',tem:'敵対',txt:'紫の目を持つ暗色の捕食者。夜は索敵範囲が広がる。'},
 {n:BNAME,c:'#'+CUR.bc.toString(16).padStart(6,'0'),hab:'森の中央付近',diet:'肉食',tem:'敵対(縄張り)',txt:'背に棘、口に紫の光を宿す巨体。縄張りに入ると追ってくる。'}];
 const dex={},fr=new THREE.Frustum(),fm=new THREE.Matrix4(),dv=new THREE.Vector3();let dexT=0,dexOpen=false;
@@ -423,7 +493,7 @@ fire:{n:'炎弾',t:'proj',dmg:30,en:15,spd:28,col:0xff6a2a,cd:.5},ice:{n:'氷弾
 rock:{n:'岩弾',t:'proj',dmg:45,en:25,spd:20,col:0x8a8a7a,cd:1.2},wind:{n:'風の刃',t:'proj',dmg:14,en:6,spd:42,col:0xbff5ff,cd:.25},
 thunder:{n:'雷撃',t:'aoe',dmg:22,en:22,r:7,col:0xfff06a,cd:1.5},poison:{n:'毒霧',t:'aoe',dmg:14,en:14,r:8,col:0x9be05a,cd:1},
 regen:{n:'自己再生',t:'heal',en:30,cd:6},blink:{n:'瞬間移動',t:'blink',en:20,cd:2}};
-const POOL={'ミルクグリフ':[['regen',.12],['wind',.08],['ice',.06]],'スパインバック':[['rock',.1],['poison',.08]],'ダスクファング':[['blink',.07],['thunder',.08]],'棘の巨獣':[['fire',.15],['rock',.06],['thunder',.06]]};Object.assign(POOL,CUR.pool||{});
+const POOL={'ミルクグリフ':[['regen',.12],['wind',.08],['ice',.06]],'スパインビートル':[['rock',.1],['poison',.08]],'ダスクファング':[['blink',.07],['thunder',.08]],'棘の巨獣':[['fire',.15],['rock',.06],['thunder',.06]]};Object.assign(POOL,CUR.pool||{});
 const owned={},slots=[null,null,null,null],cdT={},evo={jump:1,speed:1,melee:1,regen:1,abil:1,dr:0,hp:1,hr:1,ls:0,xpm:1,sell:1,gat:1,env:0,en:1,glide:0,fly:0,flyv:5},evoDone={};
 let healT=0,abOpen=false,evoSel=null;const shots=[],fxs=[],fxG=new THREE.SphereGeometry(.25,10,8),fxR=new THREE.RingGeometry(.85,1,32).rotateX(-Math.PI/2);
 const bs='min-height:30px;min-width:34px;padding:4px 8px;font-size:11px';
@@ -446,7 +516,7 @@ else if(a.t==='heal'){healT=4;fxRing(PP.x,PP.y,PP.z,2,0x7affb0)}
 else{fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff);PP.x-=Math.sin(yaw)*12;PP.z-=Math.cos(yaw)*12;const rr=Math.hypot(PP.x,PP.z);if(rr>WL){PP.x*=WL/rr;PP.z*=WL/rr}fxRing(PP.x,PP.y,PP.z,1.5,0x9ad0ff)}}
 function abTick(dt){if(healT>0){healT-=dt;hp=Math.min(maxHp,hp+10*(1+.25*Math.floor(((owned.regen||{}).lv||1)/10))*dt)}
 for(let i=shots.length-1;i>=0;i--){const s=shots[i],p=s.o.position;p.addScaledVector(s.v,dt);s.life-=dt;let hit=false;
-for(const a of animals){if(a.dead)continue;if(Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<1.4&&Math.abs(a.g.position.y+.8-p.y)<1.6){dmgAnimal(a,Math.round(s.dm*(.9+Math.random()*.2)));hit=true;break}}
+for(const a of animals){if(a.dead)continue;if(Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<1.4&&Math.abs(a.g.position.y+(a.topH||1.6)*.5-p.y)<Math.max(1.6,a.topH||0)){dmgAnimal(a,Math.round(s.dm*(.9+Math.random()*.2)));hit=true;break}}
 if(!hit&&cHp>0&&Math.hypot(CX-p.x,CZ-p.z)<2.8&&p.y<CY+3.8){dmgBeast(Math.round(s.dm*(.9+Math.random()*.2)));hit=true}
 if(hit||s.life<=0||p.y<H(p.x,p.z)){scene.remove(s.o);s.o.material.dispose();shots.splice(i,1)}}
 for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.t+=dt;const k=f.t/.4;f.o.scale.setScalar(Math.max(.01,f.r*Math.min(1,k)));f.o.material.opacity=.8*(1-Math.min(1,k));if(k>=1){scene.remove(f.o);f.o.material.dispose();fxs.splice(i,1)}}}
@@ -613,7 +683,7 @@ const _o=new THREE.Vector3(),_d=new THREE.Vector3(),_t=new THREE.Vector3();
 function rangedAttack(){const w=eq.w[wi];if(!w||w.d.type!=='r')return false;if(energy<4){toast('エネルギー不足');return true}energy-=4;hud();atkStart('r');sfx('shoot');
 const cp=Math.cos(pitch),dm=()=>Math.round(wAtk()*(1+.015*(ST.int-10))*(.85+Math.random()*.3));_d.set(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);_o.set(PP.x,PP.y+1.4,PP.z);
 let best=null,bd=w.d.range;const test=(x,y,z,r,f)=>{_t.set(x-_o.x,y-_o.y,z-_o.z);const d=_t.length();if(d>bd||d<.5)return;if(_t.dot(_d)/d>d/Math.hypot(d,r)){bd=d;best=f}};
-for(const a of animals)if(!a.dead)test(a.g.position.x,a.g.position.y+.8,a.g.position.z,1.2,()=>dmgAnimal(a,dm()));
+for(const a of animals)if(!a.dead)test(a.g.position.x,a.g.position.y+(a.topH||1.6)*.5,a.g.position.z,Math.max(1.2,(a.sp.s||1)*.9),()=>dmgAnimal(a,dm()));
 if(cHp>0)test(CX,CY+1.8,CZ,2.6,()=>dmgBeast(dm()));
 const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([_o.clone().addScaledVector(_d,.8),_o.clone().addScaledVector(_d,bd)]),new THREE.LineBasicMaterial({color:0x7ff0e0}));scene.add(ln);setTimeout(()=>{scene.remove(ln);ln.geometry.dispose();ln.material.dispose()},80);
 if(best)best();else toast('外れた');return true}
@@ -773,7 +843,7 @@ function hgt(x,z,py,reach){let b=H(x,z);const f=FL.get(Math.round(x/4)+','+Math.
 for(const s of SURF){let t;if(s.k==='d'){const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>s.r*s.r)continue;t=s.top}else if(s.k==='r'){if(Math.abs(x-s.x)>s.hx||Math.abs(z-s.z)>s.hz)continue;t=s.top}
 else{const dx=x-s.x,dz=z-s.z,c=Math.cos(s.th),sn=Math.sin(s.th),lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)>2||Math.abs(lz)>1)continue;t=s.by+(lx+2)/4*3.3}
 if(t<=py+reach&&t>b)b=t}
-for(const a of animals){if(a.dead||!a.g.visible)continue;const p=a.g.position,r=.5*a.sp.s,dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>r*r)continue;const t=p.y+(a.sp.h+.4)*a.sp.s;if(t<=py+reach&&t>b)b=t}
+for(const a of animals){if(a.dead||!a.g.visible)continue;const p=a.g.position,r=.5*a.sp.s,dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>r*r)continue;const t=p.y+(a.topH||(a.sp.h+.4)*a.sp.s);if(t<=py+reach&&t>b)b=t}
 if(cHp>0){const dx=x-CX,dz=z-CZ,t=CY+2.8;if(dx*dx+dz*dz<3.2&&t<=py+reach&&t>b)b=t}
 return b}
 function gh(x,z,py){return hgt(x,z,py,.6)}
@@ -920,13 +990,13 @@ for(let i=0;i<6;i++){const[x,z]=cellXY(open[Math.floor(i*open.length/6)]),l=new 
 const R2=mulberry(CUR.sd+99),gm=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.5,0),std({color:CUR.lc,emissive:CUR.lc,emissiveIntensity:1.4}),40);for(let i=0;i<40;i++){const[x,z]=cellXY(open[Math.floor(R2()*open.length)]);const s2=.4+R2()*.9;gm.setMatrixAt(i,M.compose(new THREE.Vector3(x+(R2()-.5)*3,s2*.6,z+(R2()-.5)*3),new THREE.Quaternion(),new THREE.Vector3(s2,s2*1.6,s2)))}scene.add(gm);
 const deepPos=cellXY(CV.deep);for(let i=0;i<18;i++){const k=open[5+Math.floor(R2()*(open.length-5))],d=CV.dist[k]/CV.md,[x,z]=cellXY(k);addNode(d>.5?TY.deep:TY.crystal,x+(R2()-.5)*2.5,z+(R2()-.5)*2.5,{y:0,qb:d*2.2})}
 for(let i=0;i<3;i++)addNode(TY.deep,deepPos[0]+(i-1)*1.6,deepPos[1]+(R2()-.5)*2,{y:0,qb:3})}
-const SPC=[{n:'ケイブファング',kind:'hos',cave:1,s:.9,h:.8,hp:Math.round(60*CUR.k),dmg:Math.round(9*CUR.k),body:0x2a2a35,acc:CUR.lc,eye:CUR.lc,fang:1,spd:5.2,drops:[['肉塊',1,2],['鋭い牙',1,2]],rare:['闇の爪',.12]},
-{n:'クリスタルガード',kind:'hos',cave:1,s:1.5,h:.9,hp:Math.round(160*CUR.k),dmg:Math.round(12*CUR.k),xp:120,body:0x3a4a6a,acc:CUR.lc,eye:CUR.lc,horn:1,spd:4.4,drops:[['巨獣の肉',1,2],['外骨格片',1,2]],rare:['星核結晶',.5]}];
+const SPC=[{n:'ケイブスパイダー',kind:'hos',cave:1,s:.9,h:.8,hp:Math.round(60*CUR.k),dmg:Math.round(9*CUR.k),body:0x2a2a35,acc:CUR.lc,eye:CUR.lc,form:'insect',opt:{eight:1},spd:5.2,drops:[['肉塊',1,2],['鋭い牙',1,2]],rare:['闇の爪',.12]},
+{n:'クリスタルガード',kind:'hos',cave:1,s:1.5,h:.9,hp:Math.round(160*CUR.k),dmg:Math.round(12*CUR.k),xp:120,body:0x3a4a6a,acc:CUR.lc,eye:CUR.lc,form:'golem',opt:{crystal:1},spd:4.4,drops:[['巨獣の肉',1,2],['外骨格片',1,2]],rare:['星核結晶',.5]}];
 {const open=[];for(let k=0;k<CN*CN;k++)if(CV.g[k]&&CV.dist[k]>=6)open.push(k);const R3=mulberry(CUR.sd+55);
 for(let i=0;i<6;i++){const k=open[Math.floor(R3()*open.length)],[x,z]=cellXY(k),a=makeAnimal(SPC[0],x,z);a.cave=1;animals.push(a)}
 for(const[i,k]of[[1,open.filter(k=>CV.dist[k]>=CV.md*.6)[0]],[1,open.filter(k=>CV.dist[k]>=CV.md*.8)[1]],[1,CV.deep]]){if(k===undefined)continue;const[x,z]=cellXY(k),a=makeAnimal(SPC[i],x,z);a.cave=1;animals.push(a)}}
-Object.assign(POOL,{'ケイブファング':[['blink',.08]],'クリスタルガード':[['thunder',.12],['rock',.1]],'ゴールドグリフ':[['regen',.3],['blink',.15]]});
-DEX.push({n:'ケイブファング',c:'#2a2a35',hab:'洞窟',diet:'肉食',tem:'敵対',txt:'洞窟に潜む暗色の捕食者。',pl:'全惑星'},{n:'クリスタルガード',c:'#3a4a6a',hab:'洞窟の最深部',diet:'—',tem:'敵対',txt:'晶石を守る硬い生物。希少素材を持つ。',pl:'全惑星'},{n:'ゴールドグリフ',c:'#ffd24a',hab:'草原(まれに出現)',diet:'草食',tem:'臆病(逃げ足が速い)',txt:'ごくまれに現れる金色のグリフ。',pl:'全惑星'});
+Object.assign(POOL,{'ケイブスパイダー':[['blink',.08]],'クリスタルガード':[['thunder',.12],['rock',.1]],'ゴールドグリフ':[['regen',.3],['blink',.15]]});
+DEX.push({n:'ケイブスパイダー',c:'#2a2a35',hab:'洞窟',diet:'肉食',tem:'敵対',txt:'洞窟に潜む八本脚の捕食者。',pl:'全惑星'},{n:'クリスタルガード',c:'#3a4a6a',hab:'洞窟の最深部',diet:'—',tem:'敵対',txt:'晶石を守る硬い生物。希少素材を持つ。',pl:'全惑星'},{n:'ゴールドグリフ',c:'#ffd24a',hab:'草原(まれに出現)',diet:'草食',tem:'臆病(逃げ足が速い)',txt:'ごくまれに現れる金色のグリフ。',pl:'全惑星'});
 {const ex=CE[0],ey=H(CE[0],CE[1]),ez=CE[1],rk=std({color:CUR.rock[0],roughness:1});for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,4.5,8),rk);m.position.set(ex,ey+2.25,ez+sd*2.4);m.castShadow=true;scene.add(m);cols.push([ex,ez+sd*2.4,1.1])}
 const lt=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,6.4),rk);lt.position.set(ex,ey+4.8,ez);scene.add(lt);const gl=new THREE.Mesh(new THREE.BoxGeometry(.3,3.8,3.8),std({color:0x000000,emissive:CUR.lc,emissiveIntensity:.7}));gl.position.set(ex,ey+1.9,ez);scene.add(gl);sign('洞窟',ex,ey+6.2,ez,3.4)}
 const cexp=new Uint8Array(CN*CN);
@@ -943,7 +1013,7 @@ if(CUR.lightning&&wx.rain>.3&&Math.random()<dt*.12){flash=1;setTimeout(()=>sfx('
 /* 各惑星のボス(残り2体): 固定の縄張り・初回討伐で固有能力・30分で復活 */
 {const cand=[[62,34],[-44,66],[28,-72],[-70,-30],[70,-40],[-20,-72]].map(c=>[c[0]*WK,c[1]*WK]);let k=0;const okc=c=>Math.hypot(c[0]-SX,c[1]-SZ)>45&&Math.hypot(c[0]-CE[0],c[1]-CE[1])>25;
 for(const bd of CUR.bosses){while(k<cand.length&&!okc(cand[k]))k++;const[hx,hz]=dry(...(cand[k++]||[45,45]));
-animals.push(makeAnimal({n:bd.n,kind:'hos',boss:1,s:2.3,h:.95,hp:Math.round(450*CUR.k),dmg:Math.round(14*CUR.k),body:bd.body,acc:bd.acc,eye:bd.eye,horn:bd.horn,fang:bd.fang,fin:bd.fin,spd:4.2,xp:400,uniq:bd.uniq,drops:[['巨獣の肉',2,3],['巨大な牙',1,2],['外骨格片',1,2]],rare:bd.rare},hx,hz))}}
+animals.push(makeAnimal({n:bd.n,kind:'hos',boss:1,s:2.3,h:.95,hp:Math.round(450*CUR.k),dmg:Math.round(14*CUR.k),body:bd.body,acc:bd.acc,eye:bd.eye,horn:bd.horn,fang:bd.fang,fin:bd.fin,form:bd.form,opt:bd.opt,spd:4.2,xp:400,uniq:bd.uniq,drops:[['巨獣の肉',2,3],['巨大な牙',1,2],['外骨格片',1,2]],rare:bd.rare},hx,hz))}}
 {const dd={herb:['草食','臆病(逃げる)'],neu:['雑食','中立'],hos:['肉食','敵対']},kd=['herb','neu','hos'],hx=c=>'#'+c.toString(16).padStart(6,'0');
 for(const P of Object.values(PLANETS)){if(P.sp)P.sp.forEach((b,i)=>DEX.push({n:b.n,c:hx(b.body),hab:P.hab,diet:dd[kd[i]][0],tem:dd[kd[i]][1],txt:P.n+'に生息する生物。',pl:P.n}));
 for(const b of P.bosses)DEX.push({n:b.n,c:hx(b.body),hab:P.hab+'(縄張り)',diet:'肉食',tem:'敵対(縄張り)',txt:'縄張りを守る強大な生物。倒すと固有能力を得られる。',pl:P.n});
@@ -1089,6 +1159,16 @@ function sporeTick(){if(inShip||inCave)return;if(Math.hypot(PP.x-spc[0],PP.z-spc
 function chunkTick(){const px=PP.x,pz=PP.z;for(const o of chunkObjs){const c=o.userData.c;o.visible=Math.hypot(c[0]-px,c[1]-pz)<CVIS+(o.userData.r||0)}
 for(const n of nodes)n.m.visible=!!n.alive&&!n.gone&&Math.hypot(n.x-px,n.z-pz)<150;sporeTick()}
 chunkTick();
+/* 巨獣(各惑星のボス1)の姿を惑星ごとに変える飾り */
+function decorateBeast(){const v=CUR.b1v||[],dkm=std({color:0x1a1a1a,roughness:.6}),acm=std({color:CUR.lc,emissive:CUR.lc,emissiveIntensity:1.2}),bm3=std({color:CUR.bc,roughness:.8});
+if(v.includes('wings'))for(const sd of[-1,1]){const w=grp(creature,sd,2.6,-.2);w.rotation.z=-sd*.5;add(w,new THREE.BoxGeometry(2.2,.06,1.4),dkm,sd*1.1,0,0);add(w,new THREE.BoxGeometry(1.2,.05,1),dkm,sd*2.4,-.1,.1)}
+if(v.includes('crystals'))for(let i=0;i<7;i++)add(creature,new THREE.OctahedronGeometry(.3+(i%3)*.1,0),acm,(i%3-1)*.7,2.9+(i%2)*.2,1.2-i*.4).scale.y=2;
+if(v.includes('armor'))for(let i=0;i<5;i++)add(creature,new THREE.BoxGeometry(2.2-i*.12,.25,.7),dkm,0,2.75-i*.04,1.1-i*.55);
+if(v.includes('tentacles'))for(let i=0;i<6;i++){const a=i/6*6.28,t=grp(creature,Math.cos(a)*1.2,1.6,Math.sin(a)*1.8);add(t,new THREE.CapsuleGeometry(.12,1.4,4,6),bm3,0,-.7,0);t.rotation.z=Math.cos(a)*.4;t.rotation.x=-Math.sin(a)*.4}
+if(v.includes('flame'))for(let i=0;i<8;i++)add(creature,new THREE.BoxGeometry(.9,.05,.06),acm,(i%2?-1:1)*.6,1.9+(i>>1)*.15,1.2-(i>>1)*.5).rotation.z=.4;
+if(v.includes('horns'))for(const sd of[-1,1])add(crHead,new THREE.ConeGeometry(.15,1,6),dkm,sd*.6,.9,.1).rotation.z=-sd*.5;
+if(v.includes('bio'))for(let i=0;i<9;i++)add(creature,new THREE.SphereGeometry(.2+(i%3)*.06,8,6),acm,Math.sin(i*1.3),2.3+Math.cos(i)*.4,1.4-i*.35)}
+decorateBeast();
 /* ---------- オートセーブ(一定間隔・重要イベント・終了時) ---------- */
 function snapshot(){const P=player.position,sp=flying?flight.to:shipPos,prev=(WORLD.d&&WORLD.d.planets)||{};
 const pl={pieces:pieces.map(p=>({t:p.t,x:p.x,z:p.z,rot:p.rot,by:p.by,by0:p.by0,bm:p.bm})),nodes:nodes.filter(n=>!n.bio).map(n=>[n.alive?1:0,n.q,Math.round(n.rs)]),beast:{cHp,dead:beastDone?1:0},bossRs,shipPos:[sp.x,sp.z],bsto,explored:expCv.toDataURL(),dest,caveSeen,cexp:Array.from(cexp),
